@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>जीव विज्ञान 3D प्रयोगशाला</title>
+<meta name="claude:search" content="कक्षा 10 (NCERT/RBSE) जीव विज्ञान की इंटरैक्टिव 3D प्रयोगशाला, हिंदी में। पाचन, श्वसन, हृदय, वृक्क, मस्तिष्क, पुष्प, मेंडल क्रॉस आदि के मॉडल घुमाएँ, भागों पर टैप करें, प्रक्रियाओं के एनिमेशन चलाएँ, भाग खोजें और प्रश्नोत्तरी हल करें।">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Tiro+Devanagari+Hindi&display=swap">
+<style>
+/* layout: पूरा स्क्रीन ऐप — शीर्ष, विषय पट्टी, 3D मंच, प्लेयर, जानकारी शीट; चौड़ी स्क्रीन पर शीट दाईं ओर */
+:root{color-scheme:dark;--bg:#160609;--panel:#220b11;--glass:rgba(48,16,24,.74);--line:rgba(201,205,212,.2);--ink:#f3f0ec;--mut:#b9bcc4;--acc:#d4af5a;--teal:#c9cdd4;--ok:#a9c99a;--bad:#e39a9a;--on:#22090f;
+--head:'Tiro Devanagari Hindi',serif;--body:'Noto Sans Devanagari',system-ui,sans-serif}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.65 var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto minmax(0,27%);grid-template-columns:minmax(0,1fr);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#app.tall{grid-template-rows:auto minmax(0,22%) auto minmax(0,1fr)}
+button,input{font:inherit;color:inherit}
+button{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:6px 13px;cursor:pointer;min-height:40px;transition:background .18s,border-color .18s,transform .12s,color .18s}
+button:active{transform:scale(.95)}
+@media(hover:hover){button:hover{border-color:var(--teal)}}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg .f{fill:currentColor}
+header{padding:8px 12px 4px;min-width:0;background:linear-gradient(180deg,#3a0f19,var(--bg))}
+#brand{display:flex;align-items:center;gap:10px}
+#logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#f0d68c,#b08a3c);color:var(--on)}
+h1{font:400 18px/1.35 var(--head);margin:0;color:#ecd695}
+#brand>div:nth-child(2){flex:1;min-width:0}
+#brand small{display:block;font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#all{display:flex;align-items:center;gap:6px}
+#topics{display:flex;gap:6px;overflow-x:auto;padding:7px 0 3px;scrollbar-width:none}
+#topics::-webkit-scrollbar{display:none}
+#topics button{white-space:nowrap;flex:none;border-radius:99px;font-size:13px;min-height:36px}
+#stage{position:relative;overflow:hidden;min-height:0;background:radial-gradient(90% 70% at 50% 38%,#4a2530,#22101a 55%,#100508)}
+#stage canvas{display:block;touch-action:none}
+#stage:fullscreen{background:#22101a}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lines{position:absolute;inset:0;width:100%;height:100%;stroke-width:1;pointer-events:none}
+#lines path{stroke:rgba(201,205,212,.5)}
+#lines path.sel{stroke:var(--acc);stroke-width:2}
+.lb{position:absolute;left:0;top:0;pointer-events:auto;background:rgba(22,6,10,.84);border:1px solid var(--line);border-radius:8px;padding:1px 7px;font-size:11px;line-height:1.45;min-height:0;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;transition:background .18s}
+.lb:active{transform:none}
+.lb.sel{background:var(--acc);color:var(--on);font-weight:700;z-index:2}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#views{position:absolute;left:50%;transform:translateX(-50%);top:6px;display:flex;padding:3px;gap:2px;white-space:nowrap;z-index:2}
+#views button{border:0;background:none;font-size:12px;min-height:32px;padding:2px 11px;border-radius:11px}
+#views button[aria-pressed=true]{background:var(--acc)}
+#rail{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:4px;pointer-events:none;z-index:2}
+#rail button{pointer-events:auto;width:40px;min-height:40px;padding:0;display:grid;place-items:center}
+#rail button[aria-pressed=true]{color:var(--on)}
+#lang{position:relative}
+#lang b{position:absolute;right:2px;bottom:0;font-size:9px;line-height:1.3}
+#cutw{position:absolute;left:8px;right:8px;bottom:52px;z-index:2;display:flex;gap:8px;align-items:center;font-size:12px;padding:4px 12px}
+#cut{flex:1;min-width:0;height:32px;accent-color:var(--acc)}
+#err{position:absolute;inset:28% 16px auto;text-align:center;padding:16px}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--mut);z-index:3}
+#load i{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--teal);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);padding:6px 14px;font-size:13px;width:max-content;max-width:80%;z-index:4}
+#play{padding:5px 12px 2px;background:var(--panel);border-block:1px solid var(--line);min-width:0}
+#btns{display:flex;gap:6px;align-items:center}
+#btns button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;padding:4px 10px}
+#pp{flex:1;background:linear-gradient(135deg,#f0d68c,#b08a3c);color:var(--on);font-weight:700;border:0}
+#sp{font-size:13px}
+#dots{display:flex;gap:4px;margin:7px 0 3px}
+#dots button{flex:1;min-height:14px;height:14px;padding:0;border:0;border-radius:4px;background:linear-gradient(90deg,var(--teal) var(--p,0%),#47222c var(--p,0%)) center/100% 5px no-repeat}
+#cap{font-size:13px;line-height:1.55;height:3.1em;overflow-y:auto}
+#side{display:flex;flex-direction:column;min-height:0;min-width:0;background:linear-gradient(180deg,#22090f,var(--bg))}
+#grab{min-height:22px;height:22px;padding:0;border:0;background:none;flex:none}
+#grab::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:#8d8f96;margin:auto}
+#tabs{display:flex;gap:4px;padding:0 10px 6px;flex:none}
+#tabs button{flex:1;min-width:0;font-size:12.5px;line-height:1.3;padding:4px 2px;min-height:40px}
+#pane{overflow-y:auto;padding:0 16px 24px;min-height:0;overscroll-behavior:contain}
+#pane>*{animation:in .25s ease both}
+@keyframes in{from{opacity:.2;transform:translateY(6px)}}
+h2{font:400 22px/1.4 var(--head);margin:4px 0 0;color:var(--acc)}
+h3{font-size:13px;color:var(--teal);margin:12px 0 2px}
+p{margin:4px 0}
+small{color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.row{display:flex;gap:6px;margin:6px 0}
+.row .n{flex:1;text-align:left;min-width:0;line-height:1.4}
+.row .e{flex:none;width:78px;font-size:12px}
+.off{opacity:.45}
+.seen::after{content:" ✓";color:var(--ok)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.ok{background:var(--ok);color:var(--on);border-color:var(--ok)}
+.opt.bad{background:var(--bad);color:var(--on);border-color:var(--bad)}
+.meter{height:6px;border-radius:3px;background:#47222c;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);transition:width .3s}
+ol{padding-left:20px}
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(10,2,4,.78);display:flex;align-items:flex-end;justify-content:center}
+#box{width:100%;max-width:640px;max-height:86%;display:flex;flex-direction:column;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;animation:up .25s ease both}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+#find{display:flex;gap:8px}
+#q{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:16px}
+#res{overflow-y:auto;margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;align-content:start}
+#res button{text-align:left;line-height:1.4;min-height:58px}
+#res p{grid-column:1/-1}
+@media(min-width:820px){#app,#app.tall{grid-template-columns:minmax(0,1fr) 390px;grid-template-rows:auto minmax(0,1fr) auto}header{grid-column:1/3}#stage{grid-area:2/1}#play{grid-area:3/1}#side{grid-area:2/2/4/3;border-left:1px solid var(--line)}#grab{display:none}#tabs{padding-top:10px}#sheet{align-items:center}#box{border-radius:20px}}
+@media(max-height:480px) and (orientation:landscape){#app,#app.tall{grid-template-columns:minmax(0,1fr) 45%;grid-template-rows:auto minmax(0,1fr) auto}header{grid-column:1/3}#stage{grid-area:2/1}#play{grid-area:3/1}#side{grid-area:2/2/4/3}#grab,#brand{display:none}#cap{height:1.6em}}
+#app.tall #views,#app.tall #rail{display:none}
+@media(max-width:359px){#all span{display:none}h1{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:radial-gradient(80% 60% at 50% 40%,#5a1424,#160609 75%);cursor:pointer;animation:bye .5s ease 3s forwards}
+#splash b{font:700 clamp(46px,15vw,104px)/1.1 var(--body);letter-spacing:.14em;padding-left:.14em;color:var(--acc);animation:pop .8s ease both}
+#splash span{font-size:clamp(17px,4.5vw,28px);color:var(--teal);animation:pop .8s ease .25s both}
+#splash small{margin-top:28px;font-size:14px}
+#splash b::after{content:"";display:block;width:60%;height:1px;margin:6px auto 0;background:linear-gradient(90deg,transparent,#c9cdd4,transparent)}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(14px)}}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash{animation:bye 0s linear 3s forwards!important}}
+</style>
+<div id="splash" onclick="this.hidden=true"><b>NATVAR</b><span>@natvar.24</span><small>जीव विज्ञान 3D प्रयोगशाला · कक्षा 10</small></div>
+<div id="app">
+<header><div id="brand"><span id="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></svg></span><div><h1>जीव विज्ञान 3D प्रयोगशाला</h1><small>कक्षा 10 · NATVAR @natvar.24</small></div><button id="all" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>खोजें</span></button></div><nav id="topics" aria-label="विषय"></nav></header>
+<main id="stage"><div id="load"><i></i><span>3D प्रयोगशाला तैयार हो रही है…</span></div><svg id="lines" aria-hidden="true"></svg><div id="labels"></div>
+<div id="views" class="glass"><button data-view="normal">सामान्य</button><button data-view="glass">पारदर्शी</button><button data-view="cut">कटा हुआ</button></div>
+<div id="rail">
+<button class="glass" id="zin" aria-label="बड़ा करें" title="बड़ा करें"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<button class="glass" id="zout" aria-label="छोटा करें" title="छोटा करें"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+<button class="glass" id="home" aria-label="पहले जैसा दृश्य" title="पहले जैसा दृश्य"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1 0 6M4 4v5h5"/></svg></button>
+<button class="glass" id="spin" aria-label="अपने आप घुमाएँ" title="अपने आप घुमाएँ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v18"/></svg></button>
+<button class="glass" id="lang" aria-label="नाम की भाषा बदलें" title="नाम की भाषा"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg><b></b></button>
+<button class="glass" id="arr" aria-label="तीर दिखाएँ या छिपाएँ" title="तीर" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+<button class="glass" id="full" aria-label="पूरी स्क्रीन" title="पूरी स्क्रीन"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div>
+<div id="cutw" class="glass" hidden><span>काट</span><input id="cut" type="range" min="-100" max="100" value="0" aria-label="काट की गहराई"></div>
+<div id="toast" class="glass" role="status" hidden></div>
+<div id="err" class="glass" role="alert" hidden></div></main>
+<section id="play">
+<div id="btns"><button id="rs" aria-label="रीसेट" title="रीसेट"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" class="f"/></svg></button><button id="pv" aria-label="पिछला चरण"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12l-9-6zM6 6v12"/></svg></button><button id="pp"></button><button id="nx" aria-label="अगला चरण"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6zM18 6v12"/></svg></button><button id="sp" aria-label="गति बदलें">1×</button></div>
+<div id="dots"></div><div id="cap" aria-live="polite"></div>
+</section>
+<aside id="side"><button id="grab" aria-label="जानकारी का हिस्सा बड़ा या छोटा करें" aria-expanded="false"></button><div id="tabs"><button data-tab="info">जानकारी</button><button data-tab="parts">सभी भाग</button><button data-tab="how">कैसे काम करता है</button><button data-tab="quiz">प्रश्नोत्तरी</button></div><div id="pane"></div></aside>
+</div>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-label="विषय और भाग खोजें"><div id="box"><div id="find"><input id="q" type="search" placeholder="विषय या भाग खोजें (जैसे: यकृत, neuron)" maxlength="40" autocomplete="off"><button id="x">बंद</button></div><div id="res"></div></div></div>
+<template id="ic-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" class="f"/></svg></template>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=window.THREE;
+const V=(x,y,z=0)=>new T.Vector3(x,y,z);
+const TOPICS=[];
+const topic=o=>TOPICS.push(o);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=cl(x);return x*x*(3-2*x)};
+/* भाग की जानकारी: id|हिंदी|English|कार्य|व्याख्या */
+const info=s=>s.trim().split('\n').map(l=>{const [id,hi,en,fn,ex]=l.split('|');return{id,hi,en,fn,ex}});
+const steps=s=>s.trim().split('\n').map(l=>{const [t,d,h,f]=l.split('|');return{t,d,h:h?h.split(','):[],f:f?f.split(','):[]}});
+
+/* सतह पर हल्के रोमछिद्र जैसी बनावट */
+let grain=null;
+function skin(){if(!grain){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,128,128);for(let i=0;i<1400;i++){const v=i%2?170:90;x.fillStyle=`rgba(${v},${v},${v},.35)`;x.beginPath&&x.beginPath();x.arc&&x.arc((i*73)%128,(i*151+i*i*7)%128,1+i%3,0,7);x.fill&&x.fill()}
+ grain=new T.CanvasTexture(cv);grain.wrapS=grain.wrapT=T.RepeatWrapping;if(grain.repeat&&grain.repeat.set)grain.repeat.set(5,3)}return grain}
+const mat=c=>{const P=T.MeshPhysicalMaterial,o={color:c,roughness:.42,metalness:.04,side:T.DoubleSide,bumpMap:skin(),bumpScale:.018};if(P){o.clearcoat=.45;o.clearcoatRoughness=.35}return new(P||T.MeshStandardMaterial)(o)};
+const mesh=(g,c)=>new T.Mesh(g,mat(c));
+function ball(c,p,s,seg=36){const m=mesh(new T.SphereGeometry(1,seg,seg*.75|0),c);m.position.set(p[0],p[1],p[2]||0);if(typeof s==='number')m.scale.set(s,s,s);else m.scale.set(s[0],s[1],s[2]);return m}
+/* सतह को ऊबड़-खाबड़/विशेष आकार देना */
+function shape(c,p,s,fn){const g=new T.SphereGeometry(1,80,60),a=g.attributes.position,v=new T.Vector3();
+ for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);fn(v);a.setXYZ(i,v.x*s[0],v.y*s[1],v.z*s[2])}
+ g.computeVertexNormals();const m=mesh(g,c);m.position.set(p[0],p[1],p[2]||0);return m}
+const curve=pts=>new T.CatmullRomCurve3(pts.map(p=>V(p[0],p[1],p[2]||0)));
+/* नली; r संख्या या u→त्रिज्या */
+function tube(pts,r,c,seg=110,rad=20){const cu=curve(pts),f=typeof r==='function',g=new T.TubeGeometry(cu,seg,f?1:r,rad,false);
+ if(f){const a=g.attributes.position,v=new T.Vector3();for(let i=0;i<a.count;i++){const u=Math.floor(i/(rad+1))/seg,o=cu.getPointAt(cl(u));v.fromBufferAttribute(a,i).sub(o).multiplyScalar(r(u)).add(o);a.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals()}
+ const m=mesh(g,c);
+ /* नली के खुले सिरे गोल करना */
+ [0,1].forEach(u=>{const R=f?r(u):r;if(R>.04){const e=new T.Mesh(new T.SphereGeometry(R,rad,12),m.material),q=cu.getPointAt(u);e.position.set(q.x,q.y,q.z);m.add(e)}});return m}
+function cyl(c,a,b,r1,r2=r1,seg=32,open=false){const A=V(...a),B=V(...b),d=B.clone().sub(A),m=mesh(new T.CylinderGeometry(r2,r1,d.length(),seg,1,open),c);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m}
+function ring(c,p,r,t,rx=Math.PI/2,arc=Math.PI*2){const m=mesh(new T.TorusGeometry(r,t,14,56,arc),c);m.position.set(p[0],p[1],p[2]||0);m.rotation.x=rx;return m}
+function box(c,p,s){const m=mesh(new T.BoxGeometry(s[0],s[1],s[2]),c);m.position.set(p[0],p[1],p[2]||0);return m}
+/* अक्षर वाली पट्टी (युग्मक/जीनोटाइप) */
+function text(str,p,w=.6,bg='#ffd166'){const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,128);x.fillStyle='#10222b';x.font='bold 76px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(str,128,68);
+ const m=new T.Mesh(new T.PlaneGeometry(w,w/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),side:T.DoubleSide,transparent:true}));m.position.set(p[0],p[1],p[2]||0);return m}
+/* सर्पिल/लहरदार रास्ता */
+const wave=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n,i));
+topic({id:'dig',hi:'पाचन तंत्र',en:'Digestive system',
+parts:info(`
+mouth|मुख (मुँह)|Mouth|भोजन को चबाना और लार में मिलाना|दाँत भोजन के छोटे टुकड़े करते हैं और जीभ उसे लार के साथ मिलाती है। पाचन यहीं से शुरू होता है।
+sal|लार ग्रंथि|Salivary gland|लार बनाना|लार में एमिलेस (टायलिन) एंज़ाइम होता है जो स्टार्च को शर्करा (माल्टोस) में बदलता है।
+eso|ग्रसिका (भोजन नली)|Oesophagus|भोजन को आमाशय तक पहुँचाना|इसकी पेशियाँ लहर की तरह सिकुड़ती-फैलती हैं। इसे क्रमाकुंचन (Peristalsis) कहते हैं।
+sto|आमाशय|Stomach|प्रोटीन का पाचन शुरू करना|जठर ग्रंथियाँ HCl, पेप्सिन और श्लेष्मा बनाती हैं। HCl अम्लीय माध्यम देता है और कीटाणु मारता है, पेप्सिन प्रोटीन पचाता है, श्लेष्मा आमाशय की दीवार को अम्ल से बचाता है।
+liv|यकृत (जिगर)|Liver|पित्त रस बनाना|यह शरीर की सबसे बड़ी ग्रंथि है। पित्त भोजन को क्षारीय बनाता है और वसा की बड़ी गोलिकाओं को छोटी गोलिकाओं में तोड़ता है (इमल्सीकरण)।
+gall|पित्ताशय|Gall bladder|पित्त रस जमा करना|यकृत से बना पित्त यहाँ इकट्ठा होता है और ज़रूरत पर ग्रहणी में छोड़ा जाता है।
+pan|अग्न्याशय|Pancreas|अग्न्याशयी रस बनाना|इसमें ट्रिप्सिन (प्रोटीन के लिए), लाइपेज (वसा के लिए) और एमिलेस (स्टार्च के लिए) होते हैं।
+si|क्षुद्रांत्र (छोटी आँत)|Small intestine|पूरा पाचन और अवशोषण|आहार नाल का सबसे लंबा भाग। आंत्र रस से कार्बोहाइड्रेट → ग्लूकोस, प्रोटीन → अमीनो अम्ल और वसा → वसा अम्ल व ग्लिसरॉल बनते हैं।
+vil|दीर्घरोम (विलाई) — बड़ा करके|Villi (magnified)|पचे भोजन का अवशोषण|छोटी आँत की भीतरी सतह पर उँगली जैसे उभार अवशोषण का क्षेत्रफल बढ़ाते हैं। इनमें रक्त कोशिकाओं का जाल होता है।
+li|बृहदांत्र (बड़ी आँत)|Large intestine|जल का अवशोषण|बिना पचे भोजन से अतिरिक्त पानी सोख लिया जाता है।
+rec|मलाशय|Rectum|अपशिष्ट जमा करना|बचा हुआ अपचित पदार्थ बाहर निकलने तक यहाँ रहता है।
+anus|गुदा|Anus|अपशिष्ट बाहर निकालना|गुदा अवरोधिनी पेशी मल के त्याग को नियंत्रित करती है।`),
+steps:steps(`
+अंतर्ग्रहण और चबाना|भोजन मुँह में जाता है। लार का एमिलेस स्टार्च का पाचन शुरू करता है।|mouth,sal|food
+निगलना|ग्रसिका के क्रमाकुंचन से भोजन आमाशय में पहुँचता है।|eso|food
+आमाशय में पाचन|आमाशय भोजन को मथता है। HCl और पेप्सिन प्रोटीन का पाचन करते हैं।|sto|food
+रसों का मिलना|ग्रहणी में यकृत का पित्त और अग्न्याशय का रस आकर मिलते हैं।|liv,gall,pan|bile,juice
+छोटी आँत में अंतिम पाचन|भोजन पूरी तरह सरल अणुओं में टूट जाता है।|si|food
+अवशोषण|विलाई पचे पोषक तत्वों को रक्त में पहुँचाती हैं।|vil|absorb
+जल अवशोषण और मलत्याग|बड़ी आँत पानी सोखती है और बचा पदार्थ गुदा से बाहर जाता है।|li,rec,anus|food`),
+together:'आहार नाल मुँह से गुदा तक एक लंबी नली है। दाँत और पेशियाँ भोजन को यांत्रिक रूप से तोड़ती हैं, और एंज़ाइम रासायनिक रूप से। यकृत, अग्न्याशय और लार ग्रंथियाँ सहायक ग्रंथियाँ हैं। भोजन इनमें से होकर नहीं गुज़रता, केवल इनके रस आहार नाल में आते हैं। पचा भोजन रक्त के ज़रिए हर कोशिका तक पहुँचता है।',
+build(m){
+ m.add('mouth',shape('#e88b8b',[0,4.1,0],[.75,.45,.55],v=>{}),true);for(let i=-4;i<=4;i++){m.add('mouth',box('#fffaf0',[i*.13,4.2,.38-i*i*.012],[.1,.14,.08]))}m.add('mouth',ball('#d9534f',[0,3.95,.15],[.4,.12,.4]));
+ [[-.95,4.05],[.95,4.05],[-.5,3.55]].forEach(p=>{for(let i=0;i<6;i++)m.add('sal',ball('#f3c98b',[p[0]+Math.cos(i)*.13,p[1]+Math.sin(i*2)*.12,0],.11,12))});
+ m.add('eso',tube([[0,3.9],[0,3.2,-.2],[0,2],[.25,1.3],[.45,.95]],.17,'#e9967a'),true);
+ const sto=tube([[.45,1.0],[1.05,1.15,.1],[1.45,.55,.1],[1.05,-.05,.15],[.3,-.1,.15],[0,-.35,.1]],u=>.15+.5*Math.sin(Math.PI*cl(u*1.05,.0,1))**1.4,'#e8736c');m.add('sto',sto,true,[1.3,.55,.5]);m.sto=sto;
+ m.add('liv',shape('#8e3b2f',[-.75,.95,.1],[1.45,.75,.65],v=>{v.y*=1-.45*(v.x+1)/2;v.y+=.2*v.x*v.x*(v.x<0?-1:0)}),true,[-1.3,1.2,.5]);
+ m.add('gall',ball('#5fa83a',[-.65,.25,.65],[.2,.35,.2]));
+ m.add('pan',tube([[-.35,-.35,-.2],[.4,-.4,-.3],[1,-.2,-.35],[1.5,.05,-.35]],u=>.22-.13*u,'#f0c75e'),false,[1.2,-.15,-.3]);
+ m.add('si',tube([[0,-.35,.1],[-.4,-.5,.1],[-.45,-.95,.1]],.17,'#f4a6a0'),true);
+ const coil=[[-.45,-.95,.1]];for(let r=0;r<5;r++){const y=-1.15-r*.3,d=r%2?-1:1;for(let i=0;i<=6;i++){const x=d*(-.85+i*.283);coil.push([x,y+Math.sin(i*2.2)*.12,.2+Math.cos(i*2.6)*.22])}}coil.push([-1.15,-2.5,.1],[-1.45,-2.45,0]);
+ m.add('si',tube(coil,.15,'#f4a6a0',400),true,[0,-1.7,.55]);
+ m.add('li',tube([[-1.45,-2.75],[-1.55,-2.2],[-1.55,-1],[-1.35,-.65],[0,-.7,.45],[1.35,-.65],[1.55,-1],[1.55,-2.2],[1.2,-2.85],[.4,-3],[0,-3.2]],u=>.27*(1+.14*Math.sin(u*120)),'#c98ab5',260),true,[-1.6,-1.6,0]);
+ m.add('rec',tube([[0,-3.2],[0,-3.55],[0,-3.9]],.25,'#b56f98'),true);m.add('anus',ring('#8a4a6d',[0,-3.95,0],.18,.09));
+ m.add('vil',box('#c96b66',[3,-1.9,0],[1.5,.25,.8]),false,[3,-.8,0]);for(let i=0;i<4;i++)for(let j=0;j<2;j++){const x=2.5+i*.34,z=-.2+j*.42;m.add('vil',tube([[x,-1.8,z],[x,-1.35,z],[x+.04,-1,z]],.13,'#f4a6a0',16),true);m.add('vil',tube([[x-.04,-1.8,z],[x-.04,-1.05,z],[x+.06,-1.1,z],[x+.06,-1.8,z]],.022,'#d62828',24,6))}
+ m.flow('food',[[0,4.4,.6],[0,3.8],[0,2.2],[.45,1],[1.3,.8,.3],[.9,0,.4],[0,-.35,.2],[-.45,-.95,.2],...coil.slice(1,-2),[-1.45,-2.45],[-1.55,-1],[0,-.7,.5],[1.55,-1],[1.3,-2.7],[0,-3.2],[0,-4.3]],'#ffe066',26);
+ m.flow('bile',[[-1,.9,.8],[-.65,.25,.8],[-.4,-.4,.4]],'#8ee000',4);m.flow('juice',[[1.4,.05,-.2],[.4,-.4,0],[-.35,-.45,.2]],'#ffffff',4);
+ for(let i=0;i<4;i++)m.flow('absorb',[[2.5+i*.34,-.6,.4],[2.5+i*.34,-1.7,.3],[2.5+i*.34,-2.5,.3]],'#6ee7ff',3);
+},
+anim(m,p,t){const s=1+(m.step===2?.08*Math.sin(t*5):0);m.sto.scale.set(s,2-s,1)}});
+
+topic({id:'resp',hi:'श्वसन तंत्र',en:'Respiratory system',
+parts:info(`
+nose|नासाद्वार व नासा गुहा|Nostril, nasal cavity|हवा को छानना, गर्म और नम करना|बाल और श्लेष्मा धूल व कीटाणु रोक लेते हैं।
+pha|ग्रसनी|Pharynx|हवा को कंठ तक पहुँचाना|यह हवा और भोजन दोनों का साझा रास्ता है।
+lar|कंठ (स्वर यंत्र)|Larynx|आवाज़ उत्पन्न करना|इसके ऊपर कंठच्छद (एपिग्लॉटिस) निगलते समय भोजन को श्वास नली में जाने से रोकता है।
+tra|श्वासनली|Trachea|हवा का मुख्य मार्ग|उपास्थि के C-आकार के छल्ले इसे पिचकने से रोकते हैं।
+bro|श्वसनी व श्वसनिकाएँ|Bronchi, bronchioles|हवा को दोनों फेफड़ों में बाँटना|श्वासनली दो श्वसनियों में और फिर बहुत पतली शाखाओं में बँटती है।
+lung|फेफड़े|Lungs|गैस विनिमय का स्थान|दायाँ फेफड़ा (आपकी बाईं ओर) तीन पालियों वाला और बड़ा होता है। बायाँ दो पालियों वाला होता है क्योंकि उधर हृदय के लिए जगह चाहिए।
+alv|कूपिकाएँ — बड़ा करके|Alveoli (magnified)|O₂ और CO₂ का आदान-प्रदान|पतली दीवार और रक्त केशिकाओं के जाल वाली गुब्बारे जैसी थैलियाँ। O₂ रक्त में जाती है और CO₂ रक्त से हवा में।
+dia|डायाफ्राम (मध्यपट)|Diaphragm|साँस लेने की मुख्य पेशी|साँस लेते समय यह सिकुड़कर चपटा होता है, छोड़ते समय ढीला होकर गुंबद जैसा ऊपर उठता है।
+rib|पसलियाँ|Ribs|फेफड़ों की रक्षा और साँस में सहायता|साँस लेते समय पसलियाँ ऊपर और बाहर उठती हैं, जिससे वक्ष गुहा बड़ी होती है।`),
+steps:steps(`
+अंतःश्वसन (साँस लेना)|डायाफ्राम सिकुड़कर नीचे जाता है, पसलियाँ ऊपर उठती हैं, वक्ष गुहा बड़ी होती है और हवा भीतर आती है।|dia,rib,lung|in
+हवा का रास्ता|नाक → ग्रसनी → कंठ → श्वासनली → श्वसनी → श्वसनिका → कूपिका।|nose,pha,lar,tra,bro|in
+गैस विनिमय|कूपिकाओं में O₂ रक्त के हीमोग्लोबिन से जुड़ती है और CO₂ कूपिका में आती है।|alv|o2,co2
+निःश्वसन (साँस छोड़ना)|डायाफ्राम ऊपर उठता है, वक्ष गुहा छोटी होती है और CO₂ युक्त हवा बाहर निकलती है।|dia,rib,lung|out`),
+together:'साँस लेना (भौतिक क्रिया) और कोशिकीय श्वसन अलग हैं। डायाफ्राम और पसलियाँ छाती का आयतन बदलकर हवा को अंदर-बाहर करती हैं। कूपिकाओं में गैस विनिमय होता है, रक्त O₂ को कोशिकाओं तक ले जाता है, और कोशिकाओं के माइटोकॉन्ड्रिया में ग्लूकोस से ऊर्जा (ATP) बनती है। फेफड़ों में हमेशा कुछ अवशिष्ट हवा बची रहती है।',
+build(m){
+ m.add('nose',shape('#e9a48f',[0,3.9,.35],[.45,.55,.55],v=>{v.x*=1-.4*(v.y+1)/2}),true);[-.17,.17].forEach(x=>m.add('nose',ball('#5b1f1f',[x,3.45,.7],[.09,.05,.1])));
+ m.add('pha',tube([[0,3.8,0],[0,3.2,-.2],[0,2.75,-.1]],.25,'#d97b7b'),true);
+ m.add('lar',cyl('#f2d6a2',[0,2.3,0],[0,2.75,-.05],.3,.36),true);m.add('lar',shape('#e0b060',[0,2.85,.1],[.25,.06,.22],v=>{}));
+ m.add('tra',cyl('#e8b4b8',[0,.95,0],[0,2.3,0],.22),true);for(let i=0;i<8;i++){const r=ring('#f5f0e6',[0,1.05+i*.165,0],.24,.045,Math.PI/2,5);r.rotation.z=2.2;m.add('tra',r)}
+ [-1,1].forEach(s=>{m.add('bro',tube([[0,.98],[s*.35,.55],[s*.8,.25]],.14,'#f5c6a5'));
+  const br=(a,d,len,r,k)=>{const b=[a[0]+d[0]*len,a[1]+d[1]*len,a[2]+d[2]*len];m.add('bro',cyl('#f5c6a5',a,b,r,r*.7,8));if(k>0)[[.7,-.3,.35],[.1,-.85,-.35],[.8,.45,-.2]].forEach((q,i)=>br(b,[d[0]*.4+s*q[0]*.7,d[1]*.4+q[1]*.7,d[2]*.4+q[2]*.7],len*.72,r*.62,k-1))};
+  br([s*.8,.25,0],[s*.7,.35,0],.5,.09,2);br([s*.8,.25,0],[s*.45,-.75,0],.6,.09,2);br([s*.8,.25,0],[s*.85,-.2,.15],.5,.08,2)});
+ m.lungs=[-1,1].map(s=>{const l=shape('#f08c9b',[s*1.35,0,0],[s<0?1.05:.95,1.75,.75],v=>{v.x*=1-.35*v.y*(v.y>0?1:0);if(v.y<-.6)v.y=-.6+(v.y+.6)*.25+.12*(1-v.x*v.x);if(s*v.x<-.45)v.x=-s*.45;if(s>0&&v.x<0&&v.y<0&&v.y>-.6)v.x*=.35});m.add('lung',l,true,[s*1.9,.4,.6]);return l});
+ /* फेफड़ों की पालियों की दरारें */
+ [[-1,[[-2.25,.55,.45],[-1.6,.35,.78],[-.95,.05,.7]]],[-1,[[-2.3,-.35,.45],[-1.65,-.45,.78],[-.95,-.85,.62]]],[1,[[2.25,.35,.45],[1.6,-.1,.77],[1,-.75,.65]]]].forEach(([s,p])=>m.add('lung',tube(p,.022,'#b85a6c',40,6),false));
+ m.dia=shape('#b5453c',[0,-1.45,0],[2.55,.5,1.15],v=>{if(v.y<0)v.y*=-.55});m.add('dia',m.dia,false,[1.4,-1.1,1]);
+ m.ribs=[];for(let i=0;i<5;i++)[-1,1].forEach(s=>{const y=1.3-i*.5,w=1.7+i*.2,r=tube([[0,y+.05,-1],[s*w*.8,y,-.75],[s*w*1.05,y-.2,.1],[s*w*.75,y-.4,.8],[s*.35,y-.4,1]],.055,'#efe9da',40,8);m.add('rib',r,false,[-2.5,.3,.3]);m.ribs.push(r)});
+ for(let i=0;i<14;i++){const a=i*2.4,y=1-2*(i+.5)/14,q=Math.sqrt(1-y*y)*.55;m.add('alv',ball('#ffb3c1',[4+Math.cos(a)*q,.3+y*.6,Math.sin(a)*q],.27,14),true)}
+ m.add('alv',cyl('#f5c6a5',[3.4,1.5,0],[4,.8,0],.1));for(let i=0;i<3;i++){const r=ring(i<2?'#3b6fd6':'#d62828',[4,.3,0],.83,.035,i*1.05);m.add('alv',r)}
+ m.flow('in',[[0,3.3,1.5],[0,3.55,.6],[0,3.3,-.1],[0,2.4],[0,1],[-.8,.25],[-1.5,-.4]],'#7dd3fc',12);m.flow('in',[[0,1],[.8,.25],[1.5,-.4]],'#7dd3fc',5);
+ m.flow('out',[[-1.5,-.4],[-.8,.25],[0,1],[0,2.4],[0,3.3,-.1],[0,3.55,.6],[0,3.3,1.5]],'#c4b5fd',12);m.flow('out',[[1.5,-.4],[.8,.25],[0,1]],'#c4b5fd',5);
+ m.flow('o2',[[3.4,1.5],[4,.8],[4,.3],[4.6,-.2],[5,-1]],'#ff5c5c',6);m.flow('co2',[[3,-1,.3],[3.5,-.2,.3],[4,.3,.2],[3.9,.9,.2],[3.4,1.5,.2]],'#6ea8ff',6);
+},
+anim(m,p,t,playing){const k=!playing&&p===0?0:(m.step===0?ease(m.frac):m.step===3?1-ease(m.frac):.5+.5*Math.sin(t*2));
+ m.lungs.forEach(l=>l.scale.set(1+.1*k,1+.07*k,1+.1*k));m.dia.position.y=-1.3-.42*k;m.dia.scale.y=1.25-.65*k;m.ribs.forEach(r=>{r.position.y=.16*k;r.scale.set(1+.05*k,1,1+.08*k)})}});
+
+const HEART_STEPS=`
+अशुद्ध रक्त का आना|शरीर से कम ऑक्सीजन वाला रक्त महाशिराओं से दाएँ अलिंद में आता है। साथ ही फेफड़ों से शुद्ध रक्त बाएँ अलिंद में आता है।|vc,pv,ra,la|v1,v2
+अलिंद सिकुड़ते हैं|त्रिवलनी और द्विवलनी कपाट खुलते हैं और रक्त निलयों में जाता है।|ra,la,tri,mit|a1,a2
+निलय सिकुड़ते हैं|दायाँ निलय रक्त फुफ्फुस धमनी से फेफड़ों को और बायाँ निलय महाधमनी से पूरे शरीर को भेजता है।|rv,lv,pa,ao,sl|o1,o2
+विश्राम|अर्धचंद्राकार कपाट बंद होकर रक्त को वापस लौटने से रोकते हैं और हृदय फिर भरता है।|sl|v1,v2`;
+topic({id:'heart',hi:'मानव हृदय',en:'Human heart',
+parts:info(`
+ra|दायाँ अलिंद|Right atrium|शरीर से अशुद्ध (विऑक्सीजनित) रक्त लेना|सामने से देखने पर शरीर का दायाँ भाग आपकी बाईं ओर दिखता है।
+rv|दायाँ निलय|Right ventricle|रक्त को फेफड़ों में भेजना|यह रक्त को फुफ्फुस धमनी में पंप करता है।
+la|बायाँ अलिंद|Left atrium|फेफड़ों से शुद्ध रक्त लेना|फुफ्फुस शिराएँ ऑक्सीजन युक्त रक्त यहाँ लाती हैं।
+lv|बायाँ निलय|Left ventricle|रक्त को पूरे शरीर में पंप करना|इसकी दीवार सबसे मोटी होती है क्योंकि इसे रक्त दूर तक भेजना होता है।
+sep|पट (विभाजक भित्ति)|Septum|शुद्ध और अशुद्ध रक्त को मिलने से रोकना|इसी से शरीर को भरपूर ऑक्सीजन मिलती है, जो पक्षियों और स्तनधारियों जैसे समतापी जीवों के लिए ज़रूरी है।
+tri|त्रिवलनी कपाट|Tricuspid valve|दाएँ निलय से अलिंद में उल्टा बहाव रोकना|इसमें तीन पल्ले होते हैं।
+mit|द्विवलनी (मिट्रल) कपाट|Bicuspid valve|बाएँ निलय से अलिंद में उल्टा बहाव रोकना|इसमें दो पल्ले होते हैं।
+sl|अर्धचंद्राकार कपाट|Semilunar valves|धमनी से निलय में वापसी रोकना|महाधमनी और फुफ्फुस धमनी के मुहाने पर होते हैं।
+ao|महाधमनी|Aorta|शुद्ध रक्त शरीर में ले जाना|शरीर की सबसे बड़ी धमनी।
+pa|फुफ्फुस धमनी|Pulmonary artery|अशुद्ध रक्त फेफड़ों में ले जाना|यह ऐसी धमनी है जिसमें विऑक्सीजनित रक्त बहता है।
+pv|फुफ्फुस शिराएँ|Pulmonary veins|शुद्ध रक्त हृदय में लाना|ये ऐसी शिराएँ हैं जिनमें ऑक्सीजनित रक्त बहता है।
+vc|महाशिराएँ|Vena cava|शरीर से अशुद्ध रक्त हृदय में लाना|ऊर्ध्व महाशिरा ऊपरी भाग से और निम्न महाशिरा निचले भाग से रक्त लाती है।`),
+steps:steps(HEART_STEPS),
+together:'हृदय दो पंपों की तरह काम करता है। दायाँ भाग रक्त को फेफड़ों में भेजता है और बायाँ भाग पूरे शरीर में। एक पूरे चक्र में रक्त हृदय से दो बार गुज़रता है, इसे दोहरा परिसंचरण कहते हैं। कपाट रक्त को एक ही दिशा में बहने देते हैं। सामान्य वयस्क का हृदय आराम के समय लगभग 70–72 बार प्रति मिनट धड़कता है।',
+build(m){
+ m.ch={ra:m.add('ra',ball('#4d6fc4',[-.95,.65,0],[.85,.75,.7]),true,[-1.5,.8,.6]),
+ la:m.add('la',ball('#d9545a',[.95,.75,-.1],[.8,.7,.65]),true,[1.5,.9,.5]),
+ rv:m.add('rv',shape('#3f5fb0',[-.7,-.8,0],[.85,1.15,.75],v=>{if(v.y<0)v.x=v.x*(1+.5*v.y)-.6*v.y}),true,[-1.2,-.9,.7]),
+ lv:m.add('lv',shape('#c23b45',[.7,-.85,0],[.9,1.3,.8],v=>{if(v.y<0)v.x=v.x*(1+.5*v.y)+.55*v.y}),true,[1.2,-1,.7])};
+ m.add('lv',shape('#8f2430',[.72,-.9,-.1],[.95,1.33,.82],v=>{if(v.y<0)v.x=v.x*(1+.5*v.y)+.55*v.y;if(v.z>0)v.z*=-.2}));
+ m.add('sep',tube([[0,.15,0],[-.03,-.8,0],[.05,-1.95,0]],u=>.2-.08*u,'#8a2c3b'),false,[0,-1.5,.3]);
+ /* हृदय की सतह पर कोरोनरी वाहिनियाँ */
+ [['lv',[[.15,.15,.68],[.3,-.5,.86],[.42,-1.3,.78],[.3,-1.95,.42]]],['lv',[[.3,-.5,.86],[.85,-.75,.82],[1.2,-1.2,.6]]],['rv',[[-.2,.2,.66],[-.95,.05,.68],[-1.3,-.6,.58],[-1.05,-1.35,.5]]],['rv',[[-.95,.05,.68],[-.6,-.6,.8],[-.5,-1.2,.72]]]].forEach(([id,p])=>m.add(id,tube(p,u=>.05-.033*u,'#e8a23a',40,8)));
+ m.valves={};const valve=(id,x,y,z,n,r)=>{m.valves[id]=m.valves[id]||[];m.add(id,ring('#f7ead0',[x,y,z],r,.05));for(let i=0;i<n;i++){const g=new T.CircleGeometry(r,12,i*2*Math.PI/n,2*Math.PI/n-.15),f=mesh(g,'#fff1c9');f.rotation.x=-Math.PI/2;f.position.set(x,y,z);m.add(id,f);m.valves[id].push(f)}};
+ valve('tri',-.75,.02,.15,3,.36);valve('mit',.75,.05,.1,2,.36);valve('sl',.28,.45,.2,3,.24);valve('sl',-.28,.3,.55,3,.24);
+ m.add('ao',tube([[.35,.1,.15],[.2,1.1,.1],[-.1,2.1,0],[.55,2.55,-.2],[1.2,2.05,-.5],[1.25,0,-.9],[1.2,-2.4,-.9]],.29,'#d62839'),true,[.5,2.7,-.2]);
+ [-.1,.35,.8].forEach(x=>m.add('ao',cyl('#d62839',[x,2.4,-.1],[x,3.1,-.1],.12),true));
+ m.add('pa',tube([[-.45,-.1,.5],[-.2,.8,.75],[.15,1.45,.45]],.27,'#3b63c4'),true,[-.3,1.1,1]);m.add('pa',tube([[.15,1.45,.45],[1,1.65,0],[2.2,1.65,-.2]],.18,'#3b63c4'),true);m.add('pa',tube([[.15,1.45,.45],[-.4,1.6,-.3],[-2.2,1.6,-.5]],.18,'#3b63c4'),true);
+ [.95,.45].forEach(y=>{m.add('pv',tube([[2.4,y+.1,-.3],[1.7,y,-.2],[1.3,y,-.1]],.14,'#e85d6a'),true,[2.3,.7,-.2]);m.add('pv',tube([[-2.4,y,-.8],[0,y+.05,-.85],[.7,y,-.4]],.11,'#e85d6a'),true)});
+ m.add('vc',tube([[-1.2,2.9,0],[-1.15,1.8,0],[-1,1.1,0]],.25,'#2f4fa8'),true,[-1.3,2.4,0]);m.add('vc',tube([[-1.15,-2.5,-.4],[-1.5,-1,-.55],[-1.2,.3,-.2]],.25,'#2f4fa8'),true,[-1.4,-2.2,-.3]);
+ const B='#5b9bff',R='#ff5964';
+ m.flow('v1',[[-1.2,3,.1],[-1.15,1.8,.1],[-.95,.7,.2]],B,6);m.flow('v1',[[-1.15,-2.5,-.3],[-1.5,-1,-.4],[-.95,.6,0]],B,7);
+ m.flow('v2',[[2.4,1.05,-.2],[1.7,.95,0],[.9,.75,.1]],R,5);m.flow('v2',[[-2.3,.45,-.7],[0,.5,-.8],[.9,.65,0]],R,8);
+ m.flow('a1',[[-.95,.8,.2],[-.75,0,.3],[-.7,-1.2,.3]],B,6);m.flow('a2',[[.95,.9,.1],[.75,0,.3],[.65,-1.2,.3]],R,6);
+ m.flow('o1',[[-.7,-1.5,.3],[-.45,-.3,.65],[-.2,.8,.85],[.15,1.5,.55],[1,1.7,.1],[2.4,1.65,-.1]],B,11);m.flow('o1',[[.15,1.5,.55],[-.4,1.65,-.2],[-2.4,1.6,-.4]],B,7);
+ m.flow('o2',[[.55,-1.6,.3],[.35,0,.3],[.2,1.1,.2],[-.1,2.15,.1],[.55,2.6,-.1],[1.2,2.05,-.4],[1.25,0,-.8],[1.2,-2.6,-.8]],R,16);
+},
+anim(m,p,t,playing){const beat=playing?Math.max(0,Math.sin(t*6)):0,a=m.step===1?beat:0,v=m.step===2?beat:0;
+ const sc=(o,b,k)=>o.scale.set(b[0]*(1-k),b[1]*(1-k),b[2]*(1-k));sc(m.ch.ra,[.85,.75,.7],.14*a);sc(m.ch.la,[.8,.7,.65],.14*a);m.ch.rv.scale.setScalar(1-.11*v);m.ch.lv.scale.setScalar(1-.11*v);
+ const open=(id,o)=>m.valves[id].forEach(f=>f.scale.setScalar(o?.45:1));const on=playing||p>0;open('tri',on&&m.step===1);open('mit',on&&m.step===1);open('sl',on&&m.step===2)}});
+topic({id:'kid',hi:'उत्सर्जन तंत्र (वृक्क)',en:'Excretory system',
+parts:info(`
+kidR|दायाँ वृक्क|Right kidney|रक्त को छानकर मूत्र बनाना|यकृत के कारण यह बाएँ वृक्क से थोड़ा नीचे होता है। सेम के बीज के आकार का होता है।
+kidL|बायाँ वृक्क|Left kidney|रक्त को छानकर मूत्र बनाना|हर वृक्क में लाखों सूक्ष्म छन्नियाँ (वृक्काणु / नेफ्रॉन) होती हैं।
+cor|वल्कुट|Cortex|रक्त का निस्यंदन|बाहरी भाग, जहाँ ग्लोमेरुलस और बोमन संपुट होते हैं।
+med|मज्जा (पिरामिड)|Medulla|जल का पुनःअवशोषण|भीतरी भाग, जहाँ हेनले के लूप और संग्राहक नलिकाएँ होती हैं।
+ra|वृक्क धमनी|Renal artery|अपशिष्ट युक्त रक्त वृक्क में लाना|इसमें ऑक्सीजन के साथ यूरिया भी अधिक होता है।
+rv|वृक्क शिरा|Renal vein|साफ़ रक्त वापस ले जाना|इसमें यूरिया बहुत कम होता है।
+aor|महाधमनी|Aorta|हृदय से रक्त लाना|इसी से वृक्क धमनियाँ निकलती हैं।
+ivc|महाशिरा|Vena cava|रक्त हृदय को लौटाना|वृक्क शिराएँ इसमें खुलती हैं।
+ure|मूत्रवाहिनी|Ureters|मूत्र को मूत्राशय तक ले जाना|हर वृक्क से एक नली निकलती है।
+bla|मूत्राशय|Urinary bladder|मूत्र जमा करना|यह पेशीय थैली है और तंत्रिकाओं के नियंत्रण में रहती है, इसलिए हम मूत्र त्याग को कुछ देर रोक सकते हैं।
+urt|मूत्रमार्ग|Urethra|मूत्र को बाहर निकालना|मूत्राशय से शरीर के बाहर तक की नली।`),
+steps:steps(`
+रक्त का आना|महाधमनी से वृक्क धमनी अपशिष्ट युक्त रक्त वृक्कों में लाती है।|aor,ra|art
+छानना|वल्कुट और मज्जा के नेफ्रॉन रक्त को छानकर मूत्र बनाते हैं।|kidR,kidL,cor,med|art
+साफ़ रक्त की वापसी|वृक्क शिरा साफ़ रक्त महाशिरा में लौटाती है।|rv,ivc|vein
+मूत्र का बहाव|मूत्र मूत्रवाहिनी से होकर मूत्राशय में जमा होता है।|ure,bla|urine
+मूत्र त्याग|भरा हुआ मूत्राशय सिकुड़ता है और मूत्र मूत्रमार्ग से बाहर जाता है।|urt|out`),
+together:'उत्सर्जन तंत्र में एक जोड़ी वृक्क, एक जोड़ी मूत्रवाहिनी, एक मूत्राशय और एक मूत्रमार्ग होता है। वृक्क यूरिया जैसे नाइट्रोजनी अपशिष्ट हटाते हैं और शरीर में पानी व लवण का संतुलन रखते हैं। वृक्क ख़राब होने पर कृत्रिम वृक्क (अपोहन / डायलिसिस) से रक्त साफ़ किया जाता है। अंदर का नेफ्रॉन देखने के लिए "नेफ्रॉन" विषय खोलें।',
+build(m){
+ m.bl=null;[[-1,.55,'kidR'],[1,.95,'kidL']].forEach(([s,y,id])=>{
+  const bean=v=>{if(v.x*s<0)v.x*=1-.55*Math.max(0,1-v.y*v.y*3)};
+  m.add(id,shape('#9b3b32',[s*2,y,-.15],[.85,1.25,.55],v=>{bean(v);if(v.z>0)v.z*=.15}),false,[s*2.6,y+1,0]);
+  m.add(id,shape('#a8453a',[s*2,y,-.1],[.87,1.27,.6],v=>{bean(v);if(v.z<0)v.z*=.1}),true,[s*2.6,y+1,0]);
+  m.add('cor',shape('#d97662',[s*2,y,-.02],[.76,1.14,.12],bean),false,[s*2.6,y+.3,.3]);
+  for(let i=-2;i<=2;i++){const a=i*.55,x=s*(2+Math.cos(a)*.35),yy=y+Math.sin(a)*.72;m.add('med',cyl('#7b2a3a',[x,yy,.12],[s*(2-.2),y+Math.sin(a)*.22,.12],.19,.03,10),false,[s*2.3,y-.45,.4])}
+  m.add('ure',tube([[s*1.65,y,.15],[s*1.3,y-.4,.1],[s*.9,-1.2],[s*.75,-2.2],[s*.4,-2.75]],.09,'#f2d16b'),false,[s*1,-1.4,.2]);
+  m.add('ra',tube([[0,y+.45,0],[s*.7,y+.3,.1],[s*1.6,y+.2,.15]],.11,'#d62839'));m.add('rv',tube([[s*1.6,y-.12,.3],[s*.8,y-.05,.35],[-.0,y,.15]],.13,'#3b63c4'));
+  m.flow('art',[[-.3*0,3,.3],[0,y+.6,.3],[s*.7,y+.3,.35],[s*1.9,y+.2,.45]],'#ff5964',7);m.flow('vein',[[s*2.1,y-.2,.5],[s*1.2,y-.12,.55],[-.45,y,.4],[-.45,3,.3]],'#5b9bff',8);
+  m.flow('urine',[[s*1.65,y,.4],[s*1.3,y-.4,.3],[s*.9,-1.2,.2],[s*.75,-2.2,.2],[s*.3,-2.9,.3]],'#ffe066',9);
+ });
+ m.add('aor',cyl('#d62839',[.18,-2,-.15],[.18,3,-.15],.24),true,[.3,2.5,0]);m.add('ivc',cyl('#2f4fa8',[-.4,-2,-.15],[-.4,3,-.15],.27),true,[-.7,2.8,0]);
+ m.bl=m.add('bla',ball('#e8a13d',[0,-3.05,0],[.75,.65,.6]),true,[.8,-3,.4]);m.add('urt',tube([[0,-3.65],[0,-4.1],[0,-4.5]],.13,'#e8b96b'));
+ m.flow('out',[[0,-3,.4],[0,-3.7,.3],[0,-4.9,.2]],'#ffe066',5);
+},
+anim(m,p,t,pl){const f=m.step===3?.65+.35*ease(m.frac):m.step===4?1-.4*ease(m.frac):.75;m.bl.scale.set(.75*f*1.1,.65*f*1.1,.6*f*1.1)}});
+
+topic({id:'neph',hi:'वृक्काणु (नेफ्रॉन)',en:'Nephron',
+parts:info(`
+aff|अभिवाही धमनिका|Afferent arteriole|रक्त को ग्लोमेरुलस में लाना|यह अपवाही धमनिका से चौड़ी होती है, इससे दाब बनता है।
+glo|केशिका गुच्छ (ग्लोमेरुलस)|Glomerulus|रक्त को दाब पर छानना|पानी, ग्लूकोस, अमीनो अम्ल, लवण और यूरिया छनकर बोमन संपुट में जाते हैं। रक्त कोशिकाएँ और बड़े प्रोटीन नहीं छनते।
+eff|अपवाही धमनिका|Efferent arteriole|रक्त को आगे ले जाना|यह आगे नलिका के चारों ओर केशिका जाल बनाती है।
+bow|बोमन संपुट|Bowman's capsule|छनित द्रव इकट्ठा करना|प्याले के आकार की रचना जो ग्लोमेरुलस को घेरती है।
+pct|समीपस्थ कुंडलित नलिका|Proximal convoluted tubule|अधिकांश पुनःअवशोषण|ग्लूकोस, अमीनो अम्ल, लवण और अधिकतर पानी वापस रक्त में लिया जाता है।
+loop|हेनले का लूप|Loop of Henle|पानी और लवण बचाना|U आकार का भाग जो मज्जा में गहराई तक जाता है और मूत्र को गाढ़ा करने में मदद करता है।
+dct|दूरस्थ कुंडलित नलिका|Distal convoluted tubule|स्रवण और संतुलन|कुछ अतिरिक्त आयन और अपशिष्ट रक्त से नलिका में डाले जाते हैं।
+col|संग्राहक वाहिनी|Collecting duct|मूत्र इकट्ठा करना|कई नेफ्रॉनों का मूत्र यहाँ आता है। ज़रूरत के अनुसार पानी वापस सोखा जाता है।
+cap|परिनलिका केशिका जाल|Peritubular capillaries|सोखे पदार्थ रक्त में लौटाना|ये आगे मिलकर वृक्क शिरा की शाखा बनाती हैं।`),
+steps:steps(`
+निस्यंदन (छानना)|उच्च दाब से रक्त का पानी और छोटे अणु बोमन संपुट में छन जाते हैं।|aff,glo,bow|blood,filt
+चयनात्मक पुनःअवशोषण|ज़रूरी पदार्थ (ग्लूकोस, अमीनो अम्ल, पानी) केशिकाओं में वापस जाते हैं।|pct,loop,cap|filt,reab
+नलिका स्रवण|कुछ अपशिष्ट और आयन रक्त से सीधे नलिका में डाले जाते हैं।|dct,cap|filt,sec
+मूत्र निर्माण|बचा द्रव मूत्र है, जो संग्राहक वाहिनी से मूत्रवाहिनी की ओर जाता है।|col|filt`),
+together:'नेफ्रॉन वृक्क की संरचनात्मक और क्रियात्मक इकाई है। हर वृक्क में लगभग 10 लाख नेफ्रॉन होते हैं। प्रतिदिन लगभग 180 लीटर द्रव छनता है, पर केवल 1–2 लीटर मूत्र बनता है, क्योंकि बाकी वापस सोख लिया जाता है।',
+build(m){
+ const g=[];for(let i=0;i<=150;i++){const a=i*.55;g.push([-2.6+Math.sin(a*1.3)*.45*Math.sin(i/150*3.1+.2),2+Math.cos(a)*.45,Math.sin(a*.8)*.45])}
+ m.add('glo',tube(g,.075,'#d62839',400,8),false,[-2.6,2.7,0]);
+ m.add('aff',tube([[-4.6,3.3],[-3.6,2.8],[-3,2.3]],.18,'#e63946'));m.add('eff',tube([[-3,1.75],[-3.6,1.2],[-3.4,.4]],.11,'#c1121f'));
+ m.add('bow',shape('#f4d6a0',[-2.55,2,0],[.95,.95,.95],v=>{if(v.x<-.35)v.x=-.35-(v.x+.35)*.6}),true,[-2.3,3.1,0]);
+ const P=[[-1.65,2],[-1.1,2.5,.3],[-.6,1.8,-.3],[-.1,2.4,.2],[.2,1.6,.3],[-.5,1.2],[-.2,.6]],
+  L=[[-.2,.6],[-.3,-1],[-.25,-2.4],[.15,-2.9],[.55,-2.4],[.65,-.6],[.6,1]],
+  D=[[.6,1],[.8,2,.2],[1.3,2.5,-.2],[1.6,1.8,.3],[2.1,2.3],[2.7,1.9]];
+ m.add('pct',tube(P,.2,'#f2a65a',200),true,[-.5,2.6,0]);m.add('loop',tube(L,u=>u<.6?.13:.19,'#e9c46a',160),true,[.2,-2.6,0]);m.add('dct',tube(D,.2,'#8ecf6a',160),true,[1.4,2.7,0]);
+ m.add('col',tube([[2.7,3.2],[2.75,1.9],[2.8,0],[2.8,-3.2]],.3,'#c9a227'),true,[3.1,-1,0]);
+ const c1=[[-3.4,.4],[-1.8,.9,.5],[-.6,2.2,.6],[.1,1.3,.6],[-.6,.4,.4],[-.65,-1.5,.3],[0,-3.2,.3],[1,-1.5,.3],[1,.8,.5],[1.6,2.2,.6],[2,1.4,.5],[1.6,0,.4],[1.8,-1,.3],[2,-3.4,0]];
+ m.add('cap',tube(c1,.075,'#8b5fbf',260,8),false,[1.8,-1.4,.3]);[-1.8,-.6,.6].forEach(y=>m.add('cap',tube([[-.65,y,.3],[.2,y-.2,.55],[1,y,.3]],.045,'#8b5fbf',30,6)));
+ m.flow('blood',[[-4.6,3.3,.3],[-3.6,2.8,.3],[-2.7,2.2,.5],[-3,1.75,.3],[-3.6,1.2,.3],...c1],'#ff5964',24);
+ m.flow('filt',[[-2.6,2,.4],...P,...L.slice(1),...D.slice(1),[2.75,1],[2.8,-3.6]],'#ffe066',28);
+ m.flow('reab',[[-.9,2.2],[-.8,1.7,.4],[-.6,1.3,.7]],'#6ee7ff',3);m.flow('reab',[[-.25,-1.2],[-.45,-1.3,.4],[-.7,-1.4,.4]],'#6ee7ff',3);m.flow('reab',[[.55,-.6],[.8,-.6,.4],[1,-.5,.5]],'#6ee7ff',3);
+ m.flow('sec',[[1.9,1.2,.7],[1.8,1.7,.6],[1.65,1.9,.2]],'#ff9f1c',3);m.flow('sec',[[1.2,1.6,.7],[1.2,2.1,.4],[1.3,2.45,0]],'#ff9f1c',3);
+}});
+
+topic({id:'brain',hi:'मानव मस्तिष्क',en:'Human brain',
+parts:info(`
+cer|प्रमस्तिष्क (अग्रमस्तिष्क)|Cerebrum|सोचना, याद रखना, ऐच्छिक क्रियाएँ|देखने, सुनने, सूँघने और बोलने के अलग-अलग क्षेत्र होते हैं। सिलवटें सतह का क्षेत्रफल बढ़ाती हैं।
+cc|कॉर्पस कैलोसम|Corpus callosum|दोनों गोलार्धों को जोड़ना|तंत्रिका तंतुओं की पट्टी जिससे दायाँ और बायाँ भाग संदेश बाँटते हैं।
+tha|थैलेमस|Thalamus|संवेदी संदेशों का रिले केंद्र|अधिकांश संवेदनाएँ यहाँ से होकर प्रमस्तिष्क तक जाती हैं।
+hyp|हाइपोथैलेमस|Hypothalamus|भूख, प्यास, ताप का नियंत्रण|पेट भरा होने का एहसास जैसे केंद्र यहीं होते हैं। यह पीयूष ग्रंथि को भी नियंत्रित करता है।
+pit|पीयूष ग्रंथि|Pituitary gland|हार्मोन बनाना|वृद्धि हार्मोन बनाती है और दूसरी ग्रंथियों को नियंत्रित करती है, इसलिए इसे मास्टर ग्रंथि कहते हैं।
+mid|मध्यमस्तिष्क|Midbrain|आँख-कान की प्रतिवर्ती क्रियाएँ|तेज़ रोशनी में पुतली सिकुड़ना जैसी अनैच्छिक क्रियाएँ।
+pon|पॉन्स|Pons|साँस के नियमन में सहायता|पश्चमस्तिष्क का भाग जो अन्य भागों को जोड़ता है।
+med|मेडुला ऑब्लांगेटा|Medulla|अनैच्छिक क्रियाएँ|रक्तदाब, लार आना, उल्टी, धड़कन और साँस का नियंत्रण।
+ceb|अनुमस्तिष्क|Cerebellum|संतुलन और तालमेल|सीधी रेखा में चलना, साइकिल चलाना, पेंसिल उठाना जैसी क्रियाओं में सटीकता।
+spi|मेरुरज्जु|Spinal cord|संदेश ले जाना और प्रतिवर्ती क्रिया|कशेरुक दंड (रीढ़) के अंदर सुरक्षित रहता है।`),
+steps:steps(`
+संवेदना का आना|शरीर से संदेश मेरुरज्जु के रास्ते ऊपर आता है।|spi,med|up
+रिले|थैलेमस संदेश को प्रमस्तिष्क के सही क्षेत्र में भेजता है।|tha|relay
+निर्णय|प्रमस्तिष्क संदेश को समझकर निर्णय लेता है।|cer,cc|think
+आदेश और तालमेल|आदेश मेरुरज्जु से पेशियों तक जाता है और अनुमस्तिष्क गति को संतुलित करता है।|ceb,spi|down
+अनैच्छिक नियंत्रण|मेडुला, पॉन्स और हाइपोथैलेमस बिना सोचे शरीर को चलाते रहते हैं।|med,pon,hyp,pit,mid|down`),
+together:'मस्तिष्क के तीन मुख्य भाग हैं: अग्रमस्तिष्क, मध्यमस्तिष्क और पश्चमस्तिष्क (पॉन्स, मेडुला, अनुमस्तिष्क)। मस्तिष्क और मेरुरज्जु मिलकर केंद्रीय तंत्रिका तंत्र बनाते हैं। खोपड़ी, मस्तिष्क आवरण और प्रमस्तिष्क-मेरु द्रव इसकी रक्षा करते हैं। भीतरी भाग देखने के लिए "कटा हुआ" या "पारदर्शी" दृश्य चुनें। इस मॉडल में चेहरा आपकी बाईं ओर है।',
+build(m){
+ const wr=v=>{const k=1+.055*Math.sin(v.x*11+Math.sin(v.y*9)*2)*Math.sin(v.y*10+Math.sin(v.z*8)*2)+.025*Math.sin(v.z*19+v.x*7);v.multiplyScalar(k);if(v.y<-.35)v.y=-.35+(v.y+.35)*.45};
+ [-1,1].forEach(s=>m.add('cer',shape('#e8a2a8',[-.2,1,s*.55],[2.6,1.9,.95],v=>{if(v.z*s<-.3)v.z=-.3*s+(v.z+.3*s)*.15;wr(v)}),true,[-1.6,2.4,s*.6]));
+ m.add('cc',tube([[-1.5,.8],[-1,1.45],[0,1.65],[.9,1.35],[1.1,.95]],.16,'#f6e7d7'),false,[-.3,1.75,0]);
+ m.add('tha',ball('#c77dba',[-.05,.8,0],[.55,.4,.45]));m.add('hyp',ball('#ef8354',[-.55,.35,0],[.3,.25,.3]));m.add('pit',cyl('#ffd166',[-.65,.2,0],[-.8,-.15,0],.05));m.add('pit',ball('#ffd166',[-.83,-.28,0],.17));
+ m.add('mid',cyl('#6fbf73',[.25,.55,0],[.45,0,0],.32,.32),false,[.55,.3,.4]);m.add('pon',ball('#5aa9e6',[.35,-.4,0],[.55,.5,.55]),false,[-.2,-.55,.5]);
+ m.add('med',tube([[.5,-.65],[.65,-1.2],[.75,-1.75]],u=>.36-.12*u,'#f4a261'),false,[.3,-1.35,.3]);
+ [-1,1].forEach(s=>m.add('ceb',shape('#d9776f',[1.6,-.55,s*.38],[1.1,.75,.62],v=>v.multiplyScalar(1+.05*Math.sin(v.y*26))),true,[2.2,-.6,s*.4]));
+ m.add('spi',tube([[.75,-1.75],[.9,-2.5],[.95,-3.6]],.22,'#f2e3bb'),false,[1,-3,.2]);
+ m.flow('up',[[1.05,-3.6,.4],[.8,-1.7,.45],[.4,-.4,.65],[0,.7,.55]],'#6ee7ff',9);m.flow('relay',[[0,.8,.5],[-.8,1.8,1],[-1.5,2.2,1.2]],'#ffe066',5);
+ m.flow('think',[[-1.8,2,1.4],[-.5,2.9,1],[1,2.3,1.2],[1.3,1,1.4],[-.3,.6,1.6],[-1.8,1,1.4],[-1.8,2,1.4]],'#ffffff',12);
+ m.flow('down',[[-.5,2.6,1.2],[0,1,.7],[.4,-.2,.7],[.75,-1.7,.45],[1.05,-3.6,.4]],'#ff9f1c',11);m.flow('down',[[.4,-.4,.7],[1.6,-.5,1.2]],'#ff9f1c',4);
+}});
+
+topic({id:'neuron',hi:'तंत्रिका कोशिका (न्यूरॉन)',en:'Neuron',
+parts:info(`
+den|द्रुमिकाएँ|Dendrites|संदेश ग्रहण करना|पेड़ की शाखाओं जैसी रचनाएँ जो सूचना लेकर विद्युत आवेग बनाती हैं।
+body|कोशिका काय (साइटॉन)|Cell body|कोशिका का संचालन|इसमें केंद्रक और कोशिकाद्रव्य होता है।
+nuc|केंद्रक|Nucleus|कोशिका का नियंत्रण|आनुवंशिक पदार्थ DNA इसमें होता है।
+axon|तंत्रिकाक्ष (एक्सॉन)|Axon|आवेग को दूर तक ले जाना|एक लंबा तंतु जो संदेश को कोशिका काय से सिरे तक ले जाता है।
+mye|माइलिन आच्छद|Myelin sheath|विद्युत रोधन और तेज़ संचरण|वसा से बनी परत, जिससे आवेग तेज़ चलता है।
+node|रैनवियर की पर्वसंधि|Node of Ranvier|आवेग को छलांग लगवाना|माइलिन के बीच का खाली स्थान।
+ter|अंतस्थ सिरे|Axon terminals|रसायन छोड़ना|आवेग पहुँचने पर यहाँ से तंत्रिका-संचारी रसायन निकलते हैं।
+syn|सिनेप्स (अंतर्ग्रथन)|Synapse|अगली कोशिका तक संदेश|दो न्यूरॉनों के बीच सूक्ष्म खाली स्थान। रसायन इसे पार करके अगली कोशिका में आवेग शुरू करते हैं।
+next|अगले न्यूरॉन की द्रुमिका|Next dendrite|रसायन ग्रहण करना|इसके ग्राही रसायन पाकर नया आवेग बनाते हैं।`),
+steps:steps(`
+संदेश ग्रहण|द्रुमिका के सिरे पर रासायनिक क्रिया से विद्युत आवेग बनता है।|den|s1
+कोशिका काय|आवेग द्रुमिका से कोशिका काय में पहुँचता है।|body,nuc|s1
+एक्सॉन में संचरण|आवेग पर्वसंधियों पर कूदता हुआ आगे बढ़ता है।|axon,mye,node|s2
+सिनेप्स पार करना|अंतस्थ सिरे रसायन छोड़ते हैं, जो अगली कोशिका में आवेग शुरू करते हैं।|ter,syn,next|s3`),
+together:'सूचना हमेशा एक ही दिशा में चलती है: द्रुमिका → कोशिका काय → एक्सॉन → अंतस्थ सिरा → सिनेप्स → अगली कोशिका। कोशिका के अंदर संदेश विद्युत आवेग के रूप में और सिनेप्स पर रसायन के रूप में चलता है।',
+build(m){
+ m.add('body',ball('#e9a23b',[-3.2,0,0],[.95,.95,.8]),true,[-3.2,1.1,0]);m.add('nuc',ball('#7b4fa3',[-3.2,0,0],.38),false,[-3.2,-.3,.6]);
+ [[-1,.9,0],[-1.3,0,.3],[-1,-.9,-.2],[-.3,1.2,.4],[-.3,-1.2,.2],[-.9,.3,-1]].forEach(d=>{const a=[-3.2+d[0]*.7,d[1]*.7,d[2]*.6],b=[-3.2+d[0]*1.6,d[1]*1.5,d[2]];m.add('den',tube([a,[(a[0]+b[0])/2,(a[1]+b[1])/2+.15,b[2]*.7],b],u=>.17-.11*u,'#f4b860',24),false,[-4.7,1.2,0]);[.45,-.45].forEach(k=>m.add('den',tube([b,[b[0]+d[0]*.4-d[1]*k,b[1]+d[1]*.4+d[0]*k,b[2]]],.045,'#f4b860',8)))});
+ m.add('axon',tube([[-2.4,0],[0,.05],[2.6,0]],.14,'#f6c177'),false,[-2,-.3,0]);
+ for(let i=0;i<5;i++){const x=-1.75+i*.92;m.add('mye',cyl('#bfe3f0',[x,.01,0],[x+.72,.01,0],.33),true,[-.8+1,.55,0]);if(i<4)m.add('node',ring('#ff6b6b',[x+.82,.02,0],.17,.045,0).rotateY(Math.PI/2),false,[1.1,-.5,0])}
+ [[.9,.3],[.35,0],[-.35,.2],[-.95,-.2]].forEach(([y,z])=>{m.add('ter',tube([[2.6,0],[3,y*.5,z],[3.5,y,z]],.08,'#f6c177',20),false,[3.2,1.2,0]);m.add('ter',ball('#e76f51',[3.6,y,z],.2))});
+ for(let i=0;i<26;i++)m.add('syn',ball('#7ef0c0',[3.85+(i%3)*.12,((i*7)%20)/10-1,((i*3)%5)/10-.2],.05,8),false,[4,-1.25,0]);
+ [.9,.3,-.35,-.95].forEach(y=>m.add('next',tube([[4.25,y,0],[4.7,y*.7,0],[5.3,0,0]],u=>.09+.12*u,'#9d8df1',20),false,[5,.9,0]));m.add('next',ball('#9d8df1',[5.5,0,0],.45),true);
+ m.flow('s1',[[-4.8,1.4,.3],[-4,.7,.5],[-3.3,.1,.8],[-2.4,0,.4]],'#ffe066',7);m.flow('s2',[[-2.4,.0,.4],[0,.05,.45],[2.6,0,.4],[3.5,.9,.4]],'#ffe066',14);
+ [.9,.3,-.35,-.95].forEach(y=>m.flow('s3',[[3.7,y,.3],[4.3,y,.3],[5.3,0,.5]],'#7ef0c0',4));
+}});
+
+topic({id:'reflex',hi:'प्रतिवर्ती चाप',en:'Reflex arc',
+parts:info(`
+flame|गर्म लौ (उद्दीपन)|Stimulus|खतरे का संकेत|लौ की गर्मी एक उद्दीपन है।
+hand|हाथ व भुजा|Hand and arm|प्रतिक्रिया करना|पेशी सिकुड़ने पर हाथ लौ से दूर हट जाता है।
+rec|ग्राही (त्वचा)|Receptor|गर्मी को पहचानना|त्वचा के ताप-ग्राही विद्युत आवेग बनाते हैं।
+sen|संवेदी तंत्रिका|Sensory neuron|आवेग को मेरुरज्जु तक ले जाना|यह पृष्ठ (पीछे वाली) जड़ से मेरुरज्जु में जाती है।
+gan|पृष्ठ मूल गुच्छिका|Dorsal root ganglion|संवेदी न्यूरॉन का कोशिका काय|मेरुरज्जु के पास उभरी हुई गाँठ।
+cord|मेरुरज्जु|Spinal cord|प्रतिवर्ती क्रिया का केंद्र|बाहरी सफेद द्रव्य और भीतर H/तितली आकार का धूसर द्रव्य।
+rel|प्रसारण (रिले) न्यूरॉन|Relay neuron|संवेदी से प्रेरक तक संदेश|यह मेरुरज्जु के धूसर द्रव्य के अंदर होता है।
+mot|प्रेरक तंत्रिका|Motor neuron|आदेश को पेशी तक ले जाना|यह अधर (आगे वाली) जड़ से बाहर निकलती है।
+mus|पेशी (कार्यकर)|Effector muscle|सिकुड़कर हाथ हटाना|आदेश पाकर काम करने वाला अंग।
+brn|मस्तिष्क की ओर मार्ग|Path to brain|दर्द का एहसास|संदेश मस्तिष्क तक भी जाता है, पर हाथ पहले ही हट चुका होता है।`),
+steps:steps(`
+उद्दीपन|हाथ गर्म लौ के पास जाता है।|flame,hand,rec|
+संवेदी आवेग|ग्राही से आवेग संवेदी तंत्रिका द्वारा मेरुरज्जु जाता है।|rec,sen,gan|sen
+रिले|मेरुरज्जु में रिले न्यूरॉन संदेश प्रेरक न्यूरॉन को देता है।|cord,rel|rel
+प्रेरक आवेग|आदेश प्रेरक तंत्रिका से पेशी तक पहुँचता है।|mot,mus|mot
+प्रतिक्रिया|पेशी सिकुड़ती है और हाथ झट से हट जाता है।|mus,hand|mot
+मस्तिष्क को सूचना|अब मस्तिष्क को दर्द का पता चलता है।|brn|brain`),
+together:'मार्ग: उद्दीपन → ग्राही → संवेदी न्यूरॉन → मेरुरज्जु (रिले न्यूरॉन) → प्रेरक न्यूरॉन → कार्यकर (पेशी) → अनुक्रिया। इसे प्रतिवर्ती चाप कहते हैं। सोचने में समय लगता है, इसलिए यह छोटा रास्ता शरीर को तेज़ी से बचाता है।',
+build(m){
+ m.add('cord',cyl('#f3ead7',[2.4,.3,-.4],[2.4,.3,.4],1.5,1.5,40),true,[2.4,1.9,0]);
+ [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([a,b])=>m.add('cord',ball('#a99ba7',[2.4+a*.4,.3+b*.45,0],[.38,.62,.34])));m.add('cord',box('#a99ba7',[2.4,.3,0],[.7,.4,.6]));
+ const hg=[];const push=o=>{hg.push(o);return o};
+ m.add('hand',push(tube([[-3.6,-1.2],[-2.2,-1.5],[-.8,-1.7]],.38,'#e0a67e')),true,[-2.4,-2,0]);m.add('hand',push(ball('#e0a67e',[-3.85,-1.15,0],[.5,.3,.4])),true);
+ for(let i=0;i<4;i++)m.add('hand',push(tube([[-4.1,-1.1,-.3+i*.2],[-4.55,-1.05,-.33+i*.22],[-4.9,-1.15,-.35+i*.23]],.09,'#e0a67e',12)),true);
+ m.add('rec',push(ball('#ff4d6d',[-4.85,-1.2,.35],.14)),false,[-4.9,-.8,.4]);
+ m.add('mus',push(shape('#c0392b',[-2.2,-1.25,.2],[.95,.3,.3],v=>{})),false,[-1.9,-.8,.5]);m.hg=hg;m.mu=hg[hg.length-1];
+ m.add('flame',shape('#ff9f1c',[-4.9,-2.6,.3],[.35,.65,.35],v=>{if(v.y>0){v.x*=1-v.y*.8;v.z*=1-v.y*.8}}),false,[-4.4,-2.7,.3]);m.add('flame',ball('#ffe066',[-4.9,-2.75,.55],[.15,.3,.15]));m.add('flame',cyl('#ddd',[-4.9,-3.7,.3],[-4.9,-3.1,.3],.18));
+ const S=[[-4.85,-1.2,.35],[-3.4,.2,.3],[-1,1.3,.3],[.3,1.5,.2],[1.3,1.25,.2],[2,.75,.3]];
+ m.add('sen',tube(S,.075,'#3fa7ff',100),false,[-1.6,1.4,.3]);m.add('gan',ball('#2f7fd1',[.45,1.5,.2],[.3,.24,.24]));
+ m.add('rel',tube([[2,.75,.3],[2.6,.35,.45],[2,-.15,.35]],.07,'#b97cff',40),false,[3.1,.35,.5]);m.add('rel',ball('#b97cff',[2.55,.35,.45],.15));
+ const M=[[2,-.15,.35],[1,-.6,.3],[0,-.55,.3],[-1.3,-.5,.35],[-2.2,-1.1,.45]];m.add('mot',tube(M,.075,'#ff5964',100),false,[.2,-.8,.3]);m.add('mot',ball('#ff5964',[2,-.15,.35],.16));
+ m.add('brn',tube([[2,.75,.3],[2.4,1.4,.45],[2.5,2.2,.3],[2.5,3,0]],.06,'#ffd166'),false,[2.5,2.8,0]);
+ m.flow('sen',S,'#6ee7ff',11);m.flow('rel',[[2,.75,.5],[2.65,.35,.65],[2,-.15,.55]],'#e0b3ff',5);m.flow('mot',M,'#ff8a93',10);m.flow('brain',[[2,.75,.5],[2.4,1.4,.65],[2.5,2.2,.5],[2.5,3.1,.2]],'#ffe066',6);
+},
+anim(m,p){const k=m.step>4?1:m.step===4?ease(m.frac*1.6):0;m.hg.forEach(o=>{if(o.userData.y0===undefined)o.userData.y0=o.position.y;o.position.y=o.userData.y0+.55*k});m.mu.scale.set(1-.25*k,1+.45*k,1+.45*k)}});
+topic({id:'male',hi:'नर जनन तंत्र',en:'Male reproductive system',
+parts:info(`
+tes|वृषण|Testes|शुक्राणु और टेस्टोस्टेरोन बनाना|एक जोड़ी वृषण उदर गुहा के बाहर होते हैं।
+scr|वृषण कोष|Scrotum|वृषणों को ठंडा रखना|शुक्राणु बनने के लिए शरीर से कम ताप चाहिए।
+epi|अधिवृषण|Epididymis|शुक्राणुओं का परिपक्व होना व भंडारण|वृषण के पीछे बहुत कुंडलित नली।
+vas|शुक्रवाहिनी|Vas deferens|शुक्राणुओं को आगे ले जाना|यह मूत्राशय से आने वाली नली के साथ जुड़ती है।
+sv|शुक्राशय|Seminal vesicle|पोषक तरल बनाना|इसका स्राव शुक्राणुओं को पोषण और गति में मदद देता है।
+pro|प्रोस्टेट ग्रंथि|Prostate gland|तरल जोड़ना|इसका स्राव भी वीर्य का भाग है।
+bla|मूत्राशय|Urinary bladder|मूत्र जमा करना|यह जनन अंग नहीं है, पर पास में होने से पाठ्यपुस्तक के चित्र में दिखाया जाता है।
+urt|मूत्रमार्ग|Urethra|शुक्राणु और मूत्र दोनों का रास्ता|नर में यह साझा मार्ग है।
+pen|शिश्न|Penis|शुक्राणुओं को मादा जनन पथ में पहुँचाना|इसके अंदर से मूत्रमार्ग गुज़रता है।`),
+steps:steps(`
+शुक्राणु निर्माण|वृषणों में शुक्राणु बनते हैं।|tes,scr|
+परिपक्वता|अधिवृषण में शुक्राणु परिपक्व और गतिशील होते हैं।|epi|s1
+परिवहन|शुक्राणु शुक्रवाहिनी से ऊपर जाते हैं।|vas|s2
+तरल का मिलना|शुक्राशय और प्रोस्टेट के स्राव मिलकर वीर्य बनाते हैं।|sv,pro|s3
+बाहर निकलना|वीर्य मूत्रमार्ग से होकर बाहर निकलता है।|urt,pen|s4`),
+together:'वृषण शुक्राणु और हार्मोन बनाते हैं। अधिवृषण और शुक्रवाहिनी उन्हें ले जाती हैं। ग्रंथियों का तरल पोषण देता है और तैरने का माध्यम बनता है। शुक्राणु बहुत छोटा होता है, जिसमें मुख्यतः आनुवंशिक पदार्थ और चलने के लिए लंबी पूँछ होती है। किशोरावस्था (यौवनारंभ) से इनका बनना शुरू होता है।',
+build(m){
+ m.add('bla',ball('#e8b23d',[0,1.8,0],[1.05,.9,.8]),true,[0,2.9,0]);
+ m.add('urt',tube([[0,1,0],[0,.45],[0,-.2,.15],[0,-.7,.6],[0,-1.7,1],[0,-3,1.1]],.1,'#f4e285'),false,[.35,-.2,.4]);
+ m.add('pro',ball('#9b7ede',[0,.55,0],[.52,.42,.45]),true,[-.7,.45,.6]);
+ m.add('pen',tube([[0,.1,.25],[0,-.6,.65],[0,-1.7,1],[0,-2.9,1.1]],.4,'#d99a7c'),true,[.6,-2,1.2]);m.add('pen',ball('#c97b6e',[0,-2.95,1.1],[.46,.5,.46]),true);
+ [-1,1].forEach(s=>{
+  m.add('scr',ball('#c98f70',[s*1,-2,-.1],[.9,1.05,.75]),true,[s*1.7,-2.9,.2]);
+  m.add('tes',ball('#f0d9c0',[s*1,-2.05,0],[.5,.68,.42]),false,[s*1.1,-2.1,.7]);
+  m.add('epi',tube(wave(60,u=>[s*(1.45+.09*Math.sin(u*55)),-1.45-u*1.2,-.15+.09*Math.cos(u*55)]),.07,'#ff8fab',200,8),false,[s*1.9,-1.6,0]);
+  const P=[[s*1.45,-2.65,-.15],[s*1.75,-2,-.3],[s*1.45,-.8,-.2],[s*1.6,.9,-.2],[s*1.2,2.6,-.5],[s*.4,2.2,-.9],[s*.25,1,-.6],[s*.05,.55,0]];
+  m.add('vas',tube(P,.1,'#4cc9f0',120),false,[s*1.75,1,-.1]);
+  m.add('sv',tube(wave(30,u=>[s*(.3+u*.85+.1*Math.sin(u*25)),.85+u*.5+.12*Math.cos(u*25),-.75]),u=>.22-.08*u,'#80b918',90),false,[s*1.3,1.5,-.5]);
+  m.flow('s1',[[s*1,-1.6,.4],[s*1.5,-1.45,.2],[s*1.5,-2.6,.2]],'#ffffff',5);m.flow('s2',P,'#ffffff',14);m.flow('s3',[[s*1.1,1.3,-.6],[s*.35,.85,-.6],[0,.55,0]],'#b9f27c',4);
+ });
+ m.flow('s4',[[0,.55,.4],[0,-.2,.6],[0,-.7,1.1],[0,-1.7,1.5],[0,-3.5,1.5]],'#ffffff',10);
+}});
+
+topic({id:'female',hi:'मादा जनन तंत्र',en:'Female reproductive system',
+parts:info(`
+ova|अंडाशय|Ovaries|अंड कोशिका और हार्मोन बनाना|यौवनारंभ के बाद लगभग हर महीने एक अंड परिपक्व होकर निकलता है। एस्ट्रोजन व प्रोजेस्टेरोन यहीं बनते हैं।
+fim|झालर (फिम्ब्री)|Fimbriae|अंड को अंडवाहिका में लेना|उँगली जैसी रचनाएँ।
+tube|अंडवाहिका (फैलोपियन नली)|Fallopian tube|निषेचन का स्थान|शुक्राणु और अंड का संलयन सामान्यतः यहीं होता है।
+egg|अंड कोशिका — बड़ा करके|Ovum (magnified)|मादा युग्मक|निषेचन के बाद युग्मनज बनता है, जो विभाजित होकर भ्रूण बनता है।
+ute|गर्भाशय|Uterus|शिशु का विकास|मोटी पेशीय दीवार वाला थैलीनुमा अंग।
+end|गर्भाशय का अस्तर|Endometrium|भ्रूण का रोपण और पोषण|निषेचन न होने पर यह टूटकर रक्त के साथ बाहर आता है, इसे ऋतुस्राव (मासिक धर्म) कहते हैं।
+cer|गर्भाशय ग्रीवा|Cervix|गर्भाशय का निचला संकरा मुँह|शुक्राणु इसी से होकर गर्भाशय में जाते हैं।
+vag|योनि|Vagina|शुक्राणु ग्रहण और जन्म मार्ग|गर्भाशय को बाहर से जोड़ती है।`),
+steps:steps(`
+अंडोत्सर्ग|अंडाशय से परिपक्व अंड निकलता है और झालर उसे अंडवाहिका में ले लेती है।|ova,fim,egg|ov
+शुक्राणुओं का आना|शुक्राणु योनि से गर्भाशय होकर अंडवाहिका तक पहुँचते हैं।|vag,cer,ute|sp
+निषेचन|अंडवाहिका में शुक्राणु और अंड मिलकर युग्मनज बनाते हैं।|tube,egg|
+रोपण|भ्रूण गर्भाशय के मोटे अस्तर में स्थापित होता है।|end,ute|imp
+निषेचन न होने पर|अस्तर टूटकर रक्त और श्लेष्मा के रूप में बाहर निकलता है (ऋतुस्राव)।|end,vag|mens`),
+together:'अंडाशय, अंडवाहिका, गर्भाशय और योनि मिलकर काम करते हैं। निषेचन होने पर भ्रूण को अपरा (प्लेसेंटा) के ज़रिए माँ के रक्त से पोषण मिलता है, और गर्भकाल लगभग 9 महीने का होता है। निषेचन न होने पर लगभग 28 दिन का ऋतु चक्र दोहराता है।',
+build(m){
+ m.add('ute',shape('#e5788a',[0,.2,0],[1.45,1.55,.8],v=>{if(v.y<0)v.x*=1+.55*v.y}),true,[0,1.9,.3]);
+ m.add('end',shape('#b8324f',[0,.3,0],[.9,1.05,.4],v=>{if(v.y<0)v.x*=1+.65*v.y;v.multiplyScalar(1+.04*Math.sin(v.y*30))}),false,[.5,.2,.6]);
+ m.add('cer',cyl('#d65d77',[0,-1.95,0],[0,-1.15,0],.42,.5),true,[.8,-1.5,.4]);
+ m.add('vag',cyl('#f09ca8',[0,-3.7,0],[0,-1.95,0],.55,.45,24,true),true,[.9,-2.9,.3]);
+ [-1,1].forEach(s=>{
+  const P=[[s*.95,1.25],[s*2,1.75],[s*3,1.6],[s*3.55,1]];m.add('tube',tube(P,u=>.13+.13*u,'#f4a0b0'),true,[s*2,2.1,0]);
+  for(let i=0;i<7;i++){const a=i*.9;m.add('fim',tube([[s*3.55,1],[s*(3.65+.15*Math.cos(a)),.65,.3*Math.sin(a)],[s*(3.3+.35*Math.cos(a)),.3,.4*Math.sin(a)]],u=>.09-.06*u,'#f7b2bf',16),false,[s*4,1,0])}
+  m.add('ova',shape('#f3d9b1',[s*2.8,.1,0],[.55,.4,.35],v=>v.multiplyScalar(1+.05*Math.sin(v.x*9)*Math.sin(v.y*9))),false,[s*3,-.45,.2]);
+  for(let i=0;i<4;i++)m.add('ova',ball('#ffe9a8',[s*(2.55+i*.17),.1+(i%2)*.18,.3],.09,10));m.add('ova',cyl('#d65d77',[s*1.1,.5,0],[s*2.35,.15,0],.07));
+ });
+ m.ov=m.add('egg',ball('#ffd166',[-2.8,.5,.45],.22),false);
+ m.flow('ov',[[-2.8,.4,.6],[-3.3,.6,.6],[-3.6,1.05,.6],[-3,1.6,.6],[-2,1.75,.6]],'#ffe066',8);
+ m.flow('sp',[[0,-3.8,.5],[0,-1.9,.5],[0,-.5,.8],[-.6,1,.8],[-2,1.8,.5]],'#ffffff',13);
+ m.flow('imp',[[-2,1.75,.6],[-.9,1.3,.7],[-.2,.7,.8],[.1,.4,.7]],'#7ef0c0',7);
+ m.flow('mens',[[0,.4,.6],[0,-.8,.6],[0,-2,.7],[0,-4.1,.6]],'#ff5964',10);
+},
+anim(m,p){const k=ease(m.frac);const path=[[[-2.8,.3],[-3.55,1.05]],[[-3.55,1.05],[-2,1.75]],[[-2,1.75],[-1.8,1.75]],[[-1.8,1.75],[.2,.45]],[[.2,.45],[0,-3.9]]];
+ const [a,b]=path[m.step];m.ov.position.set(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,.6);m.ov.scale.setScalar(m.step===2?.22+.08*k:.22)}});
+
+topic({id:'flower',hi:'पुष्प की संरचना',en:'Structure of a flower',
+parts:info(`
+ped|पुष्पवृंत|Pedicel|फूल को तने से जोड़ना|इसी से फूल को पानी और भोजन मिलता है।
+tha|पुष्पासन|Thalamus|सभी पुष्प भागों को थामना|वृंत का फूला हुआ सिरा।
+sep|बाह्यदल|Sepals|कली की रक्षा करना|प्रायः हरे होते हैं। सभी मिलकर बाह्यदलपुंज (Calyx) बनाते हैं।
+pet|दल (पंखुड़ी)|Petals|कीटों को आकर्षित करना|रंग-बिरंगे दल मिलकर दलपुंज (Corolla) बनाते हैं।
+ant|परागकोश|Anther|परागकण बनाना|पुंकेसर (नर भाग) का ऊपरी भाग।
+fil|पुंतंतु|Filament|परागकोश को थामना|पतला डंठल।
+stg|वर्तिकाग्र|Stigma|परागकण ग्रहण करना|चिपचिपा होता है ताकि पराग चिपक जाए।
+sty|वर्तिका|Style|परागनली का रास्ता|वर्तिकाग्र और अंडाशय को जोड़ती है।
+ovy|अंडाशय|Ovary|बीजांड को रखना|निषेचन के बाद यह फल बन जाता है।
+ovl|बीजांड|Ovules|मादा युग्मक (अंड कोशिका) रखना|निषेचन के बाद बीजांड बीज बन जाता है।
+pol|परागकण|Pollen grain|नर युग्मक ले जाना|वर्तिकाग्र पर अंकुरित होकर परागनली बनाता है।
+ptube|परागनली|Pollen tube|नर युग्मक को बीजांड तक पहुँचाना|निषेचन चरण पर दिखाई देती है।`),
+steps:steps(`
+परागण|परागकोश से परागकण वर्तिकाग्र पर पहुँचते हैं।|ant,pol,stg|poll
+अंकुरण|परागकण से परागनली निकलकर वर्तिका में नीचे बढ़ती है।|ptube,sty|
+निषेचन|नर युग्मक अंड कोशिका से मिलकर युग्मनज बनाता है।|ovl,ptube|male
+फल और बीज|अंडाशय बढ़कर फल बनता है, बीजांड बीज बनते हैं और दल झड़ जाते हैं।|ovy,ovl,pet|`),
+together:'पुंकेसर नर भाग है और स्त्रीकेसर (अंडप) मादा भाग। दोनों वाला फूल उभयलिंगी कहलाता है, जैसे गुड़हल और सरसों। एक ही फूल में पराग पहुँचे तो स्वपरागण, दूसरे फूल पर पहुँचे तो परपरागण। परपरागण हवा, पानी या जंतुओं से होता है।',
+build(m){
+ m.add('ped',cyl('#4c9a2a',[0,-4,0],[0,-1.9,0],.18,.22),false,[0,-3,0]);m.add('tha',shape('#5fae35',[0,-1.7,0],[.8,.45,.8],v=>{}),false,[-.9,-1.9,.4]);
+ const leaf=(c,L,W,cup)=>{const g=new T.PlaneGeometry(1,1,10,14),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),u=a.getY(i)+.5,w=Math.sin(Math.PI*cl(u*.86+.04))*W;a.setXYZ(i,x*w,u*L,cup*(u*u)+x*x*w*.35)}g.computeVertexNormals();return mesh(g,c)};
+ m.pets=[];for(let i=0;i<5;i++){[['pet',leaf('#ff5d8f',3.6,2.4,-.2),.85,0],['sep',leaf('#3e8e41',1.8,.8,-.1),1.35,Math.PI/5]].forEach(([id,o,tilt,off])=>{const g=new T.Group();g.position.set(0,-1.6,0);g.rotation.y=i*Math.PI*2/5+off+Math.PI/5;o.rotation.x=tilt;g.add(o);m.add(id,g,id==='pet',id==='pet'?[2.6,.6,0]:[-1.7,-1.6,.5]);if(id==='pet')m.pets.push(o)})}
+ for(let i=0;i<6;i++){const a=i*Math.PI/3+.3,x=Math.cos(a),z=Math.sin(a),top=[x*1.15,1.4,z*1.15];m.add('fil',tube([[x*.4,-1.5,z*.4],[x*.8,0,z*.8],top],.05,'#f4f1c9',30,8),false,[-1,.2,.8]);[-.1,.1].forEach(d=>m.add('ant',ball('#ffb703',[top[0]-z*d,1.55,top[2]+x*d],[.11,.25,.11],12),false,[-1.3,1.8,.6]))}
+ m.ovy=m.add('ovy',ball('#8cc63f',[0,-.9,0],[.6,.75,.6]),true,[.8,-1,.6]);
+ [[-.2,-1.1],[.2,-1],[-.15,-.6],[.18,-.55]].forEach(([x,y])=>m.add('ovl',ball('#fff3b0',[x,y,0],.17,12),false,[-.5,-.7,.7]));
+ m.add('sty',cyl('#a7d86d',[0,-.2,0],[0,1.9,0],.19,.12),true,[.45,.9,0]);m.add('stg',ball('#e63973',[0,2.05,0],[.32,.22,.32]),false,[.5,2.4,0]);
+ [[1.15,1.75,0],[.57,1.8,1],[-.58,1.8,1],[.15,2.28,.1],[-.12,2.27,-.05]].forEach(p=>m.add('pol',ball('#ffd60a',p,.09,10),false,[.9,2,.6]));
+ m.pt=m.add('ptube',tube([[0,2.2,.1],[.05,1.2,.1],[-.03,0,.1],[-.15,-.55,.12]],.045,'#ff7b00'),false,[-.5,.7,.3]);
+ m.flow('poll',[[-1.15,1.6,.2],[-.8,2.7,.2],[-.1,2.35,.1]],'#ffd60a',6);m.flow('poll',[[.6,1.6,1],[.5,2.6,.6],[.1,2.3,.1]],'#ffd60a',6);m.flow('male',[[0,2.2,.4],[0,1,.4],[-.15,-.6,.45]],'#ffffff',8);
+},
+anim(m,p,t){const grow=m.step===1?ease(m.frac):m.step>1?1:0;m.pt.visible=grow>0&&!m.hidden.has('ptube');const g=m.pt.geometry;g.setDrawRange(0,Math.floor(g.index?g.index.count*grow/120:0)*120);
+ const f=m.step===3?ease(m.frac*1.3):0;m.ovy.scale.set(.6*(1+.8*f),.75*(1+.5*f),.6*(1+.8*f));m.pets.forEach(o=>{o.rotation.x=.85+.9*f;o.scale.setScalar(1-.45*f)})}});
+
+topic({id:'amoeba',hi:'अमीबा में द्विखंडन',en:'Binary fission in Amoeba',
+parts:info(`
+mem|कोशिका झिल्ली|Cell membrane|कोशिका को घेरना|पदार्थों के आने-जाने को नियंत्रित करती है।
+cyt|कोशिकाद्रव्य|Cytoplasm|जीवन क्रियाओं का स्थान|कोशिका के अंदर का जेली जैसा पदार्थ।
+nuc|केंद्रक|Nucleus|विभाजन का नियंत्रण|पहले DNA की प्रतिकृति बनती है, फिर केंद्रक दो भागों में बँटता है।
+vac|खाद्य रसधानी|Food vacuole|भोजन का पाचन|कूटपाद से पकड़ा भोजन यहाँ पचता है।
+cv|संकुचनशील रसधानी|Contractile vacuole|अतिरिक्त पानी निकालना|जल संतुलन बनाए रखती है।`),
+steps:steps(`
+परिपक्व अमीबा|कूटपाद वाला एक पूर्ण विकसित अमीबा।|mem,nuc|
+गोल होना|कूटपाद भीतर सिमटते हैं और DNA की प्रतिकृति बनती है।|nuc|
+केंद्रक विभाजन|केंद्रक लंबा होकर दो में बँटता है।|nuc|split
+कोशिकाद्रव्य विभाजन|बीच में खाँच बनती है और गहरी होती जाती है।|mem,cyt|split
+दो संतति अमीबा|दो अलग, आनुवंशिक रूप से समान अमीबा बन जाते हैं।|mem,nuc|split`),
+together:'द्विखंडन अलैंगिक जनन है: एक जनक, कोई युग्मक नहीं, और दोनों संतति जनक जैसी। अमीबा में विभाजन किसी भी तल से हो सकता है, जबकि लीशमानिया में एक निश्चित तल से होता है।',
+build(m){
+ const g=new T.SphereGeometry(1,72,48);m.base=g.attributes.position.array.slice();m.cell=m.add('mem',mesh(g,'#7fd8c8'),true,[0,2.1,0]);
+ m.n=[-1,1].map(()=>m.add('nuc',ball('#7b4fa3',[0,0,0],.55),false));
+ const cy=[];for(let i=0;i<60;i++){const a=i*2.4,y=1-2*(i+.5)/60,q=Math.sqrt(1-y*y);cy.push(m.add('cyt',ball('#c9f2e9',[Math.cos(a)*q*1.3,y*1.2,Math.sin(a)*q*.9],.055,8),false,[0,-1.6,0]))}m.cy=cy.map(o=>[o,o.position.x]);
+ m.v=[m.add('vac',ball('#f4a261',[-1,.6,.3],.3),false),m.add('vac',ball('#f4a261',[.9,-.6,-.2],.24),false)];m.c=m.add('cv',ball('#5aa9e6',[.8,.7,.3],.3),false);
+ m.flow('split',[[-.3,0,1.6],[-3,0,1.6]],'#ffe066',5);m.flow('split',[[.3,0,1.6],[3,0,1.6]],'#ffe066',5);
+},
+anim(m,p,t){const round=ease(p),stretch=ease(p-2),pinch=ease(p-3),sep=ease(p-4);const a=m.cell.geometry.attributes.position,b=m.base,d=pinch*1.3+sep*1.1;
+ for(let i=0;i<a.count;i++){let x=b[3*i],y=b[3*i+1],z=b[3*i+2];const pod=(1-round)*.5*Math.max(0,Math.sin(x*4+1+t*.6)*Math.sin(y*4+2)*Math.sin(z*3+.5+t*.4))*2.2+.03*Math.sin(x*7+t*2)*Math.sin(y*6);
+  const k=1+pod;x*=k;y*=k;z*=k;const waist=1-pinch*.96*Math.exp(-x*x*14);let X=x*(1.8+.7*stretch)+Math.sign(x)*sep*1.1*Math.min(1,Math.abs(x)*25);a.setXYZ(i,X,y*1.7*waist*(1-.1*pinch),z*1.2*waist)}
+ a.needsUpdate=true;m.cell.geometry.computeVertexNormals();
+ const off=ease((p-2)/1)*.9+pinch*.6+sep*.9;m.n.forEach((o,i)=>{const s=i?1:-1;o.position.x=s*off;const e=1+ease((p-1.5)*1.5)*(1-ease((p-2.5)*2))*.8;o.scale.set(.55*e*(1-.2*ease(p-2)),.55*(1-.2*ease(p-2)),.45);o.visible=!m.hidden.has('nuc')&&(i===0||p>2.3)});
+ m.cy.forEach(([o,x])=>o.position.x=x*(1+.3*stretch)+Math.sign(x)*(pinch*.7+sep*1.1));m.v[0].position.x=-1-d;m.v[1].position.x=.9+d;m.c.position.x=.8+d}});
+
+topic({id:'yeast',hi:'यीस्ट में मुकुलन',en:'Budding in Yeast',
+parts:info(`
+wall|कोशिका भित्ति|Cell wall|आकार और सुरक्षा|यीस्ट एककोशिक कवक है।
+nuc|जनक केंद्रक|Parent nucleus|विभाजन का नियंत्रण|इसकी प्रतिकृति बनकर एक केंद्रक मुकुल में जाता है।
+vac|रसधानी|Vacuole|पदार्थ जमा करना|कोशिका के अंदर द्रव से भरी थैली।
+bud|मुकुल|Bud|नया जीव बनना|जनक कोशिका पर छोटा उभार जो बड़ा होकर अलग हो जाता है।
+bn|संतति केंद्रक|Daughter nucleus|मुकुल का नियंत्रण|जनक के DNA की प्रतिलिपि।
+bud2|दूसरा मुकुल (शृंखला)|Second bud|कॉलोनी बनाना|कभी-कभी अलग होने से पहले मुकुल पर नया मुकुल बन जाता है।`),
+steps:steps(`
+जनक कोशिका|एक पूर्ण विकसित यीस्ट कोशिका।|wall,nuc|
+उभार बनना|कोशिका भित्ति पर छोटा मुकुल निकलता है।|bud|
+केंद्रक विभाजन|केंद्रक की प्रति मुकुल में पहुँचती है।|nuc,bn|nuc
+मुकुल की वृद्धि|मुकुल बड़ा होता है और कभी उस पर दूसरा मुकुल बनता है।|bud,bud2|
+अलग होना|मुकुल टूटकर स्वतंत्र यीस्ट कोशिका बन जाता है।|bud,bn|sep`),
+together:'मुकुलन अलैंगिक जनन है। अनुकूल परिस्थिति और शर्करा मिलने पर यीस्ट बहुत तेज़ी से बढ़ता है। हाइड्रा में भी मुकुलन होता है।',
+build(m){
+ m.add('wall',ball('#f2cc8f',[-1,0,0],[1.6,1.9,1.4]),true,[-1.8,2,0]);m.nu=m.add('nuc',ball('#7b4fa3',[-.9,.1,.1],.5),false);m.add('vac',ball('#a8dadc',[-1.55,-.7,0],[.6,.7,.55]),false,[-1.8,-1.5,.4]);
+ m.b=m.add('bud',ball('#f6d7a7',[0,0,0],1),true);m.bn=m.add('bn',ball('#9d6bc7',[0,0,0],.36),false);m.b2=m.add('bud2',ball('#f9e2bc',[0,0,0],1),true);
+ m.flow('nuc',[[-.9,.2,1],[.2,.9,1],[1.4,.9,.8]],'#ffe066',6);m.flow('sep',[[.8,.8,1.6],[3,1.7,1.2]],'#ffffff',5);
+},
+anim(m,p){const g=ease(p)*.45+ease(p-2)*.55+ease(p-3)*.15,s=ease(p-4);const x=.35+g*.8+s*1.3,y=.35+g*.45+s*.7;
+ m.b.position.set(x,y,0);m.b.scale.set(1.1*g+.01,1.15*g+.01,1*g+.01);m.b.visible=g>.02&&!m.hidden.has('bud');
+ const k=ease(p-2);m.bn.position.set(-.9+(x+.9)*k,.1+(y-.1)*k,.1);m.bn.visible=p>1.9&&!m.hidden.has('bn');
+ const h=ease(p-3)*.45;m.b2.position.set(x+.75+h*.3,y+.75+h*.3,0);m.b2.scale.setScalar(h+.01);m.b2.visible=h>.02&&!m.hidden.has('bud2')}});
+topic({id:'plant',hi:'पादपों में परिवहन',en:'Xylem and Phloem',
+parts:info(`
+soil|मृदा जल|Soil water|पानी और खनिज का स्रोत|मिट्टी का पानी परासरण से मूल रोम में जाता है।
+hair|मूल रोम|Root hairs|पानी और खनिज सोखना|ये सोखने की सतह बहुत बढ़ा देते हैं।
+root|जड़|Root|पौधे को थामना व जल लेना|खनिज आयन सक्रिय रूप से लिए जाते हैं, जिससे पानी पीछे-पीछे आता है।
+stem|तना (बाह्य भाग)|Stem cortex|संवहन ऊतकों को घेरना|भीतर देखने के लिए पारदर्शी या कटा दृश्य चुनें।
+xy|जाइलम|Xylem|पानी व खनिज ऊपर ले जाना|वाहिनिकाओं और वाहिकाओं की मृत कोशिकाओं से बनी नली। बहाव केवल ऊपर की ओर।
+phl|फ्लोएम (चालनी नली)|Phloem|भोजन पहुँचाना|पत्तियों में बना सुक्रोस ऊपर और नीचे दोनों ओर जाता है। इसमें ऊर्जा (ATP) लगती है।
+comp|सहचर कोशिकाएँ|Companion cells|चालनी नली की मदद|भोजन को चालनी नली में भरने में सहायता करती हैं।
+leaf|पत्ती|Leaf|भोजन बनाना|प्रकाश संश्लेषण से ग्लूकोस बनता है।
+sto|रंध्र — बड़ा करके|Stomata (magnified)|गैस विनिमय और वाष्पोत्सर्जन|द्वार कोशिकाएँ पानी भरने पर फूलती हैं और छिद्र खुलता है।
+fruit|फल (भंडार)|Fruit (sink)|भोजन जमा करना|जड़, फल और बीज जैसे भागों में भोजन पहुँचता है।`),
+steps:steps(`
+जल अवशोषण|मूल रोम मिट्टी से पानी और खनिज लेते हैं।|soil,hair,root|soil
+जाइलम से ऊपर|मूल दाब और वाष्पोत्सर्जन खिंचाव से पानी ऊपर चढ़ता है।|xy,stem|up
+वाष्पोत्सर्जन|रंध्रों से जलवाष्प निकलती है, जिससे नीचे से पानी खिंचता है।|sto,leaf|trans
+भोजन निर्माण|पत्ती सूर्य के प्रकाश में भोजन बनाती है।|leaf|sun
+स्थानांतरण|फ्लोएम भोजन को पत्ती से जड़ और फल तक ले जाता है।|phl,comp,fruit|food`),
+together:'जाइलम और फ्लोएम मिलकर पौधे का संवहन तंत्र बनाते हैं। दिन में रंध्र खुले रहने पर वाष्पोत्सर्जन खिंचाव पानी ऊपर खींचने का मुख्य बल होता है, रात में मूल दाब की भूमिका अधिक होती है। फ्लोएम में सुक्रोस भरने से पानी परासरण से अंदर आता है, और बना दाब भोजन को आगे धकेलता है।',
+build(m){
+ m.add('soil',box('#6b4a2f',[0,-3.6,-.9],[6,2,.3]),false,[2.4,-4.2,0]);for(let i=0;i<30;i++)m.add('soil',ball('#59b7e8',[((i*37)%56)/10-2.8,-2.8-((i*23)%17)/10,-.6],.07,8),false,[2.4,-4.2,0]);
+ m.add('stem',cyl('#76b852',[0,-2.5,0],[0,2.2,0],.75,.6,32,true),true,[-1,-.6,.5]);
+ [-.2,.05].forEach((x,i)=>m.add('xy',tube([[x,-4.3],[x,-2.4],[x,0],[x,2.3],[-1.3-i*.2,2.8],[-2.6-i*.2,3.1]],.11,'#3a86ff'),false,[-.3,.5,.6]));for(let i=0;i<18;i++)m.add('xy',ring('#1d4ed8',[-.2,-2.4+i*.27,0],.12,.025));
+ m.add('phl',tube([[.3,-4],[.3,-2.4],[.3,0],[.3,1.9],[-.7,2.6],[-2.6,2.85]],.11,'#f77f00'),false,[.5,1,.6]);m.add('phl',tube([[.3,.9],[1.1,1.1],[2,.7]],.08,'#f77f00'));
+ for(let i=0;i<14;i++){m.add('phl',ring('#ffd9a0',[.3,-2.3+i*.32,0],.11,.02));m.add('comp',ball('#f9c74f',[.49,-2.15+i*.32,0],[.07,.13,.09],10),false,[.9,-1.2,.3])}
+ m.add('root',tube([[0,-2.4],[0,-3.4],[0,-4.5]],u=>.45-.38*u,'#c9a679'),true,[.6,-4,.4]);[-1,1].forEach(s=>[-2.8,-3.3].forEach(y=>{m.add('root',tube([[0,y],[s*.9,y-.4],[s*1.7,y-.55]],u=>.2-.15*u,'#c9a679',30),true);for(let i=1;i<7;i++){const x=s*(.35+i*.2),yy=y-.15-i*.065;m.add('hair',cyl('#f1dfc0',[x,yy,0],[x+s*.15,yy+(i%2?.4:-.4),.1],.025,.012,6),false,[s*1.9,-3,.2])}}));
+ const leaf=(x,y,s,d)=>{const l=shape('#3fae49',[x,y,-.05],[1.5*s,.7*s,.1],v=>{v.y*=1-v.x*v.x*.6});l.rotation.z=d;m.add('leaf',l,true,[x-.5*Math.sign(-x),y+.8,0])};
+ leaf(-2.4,3,1.1,-.25);leaf(1.5,2.6,.85,.45);m.add('leaf',tube([[0,2.1],[.6,2.4],[1.6,2.65]],.07,'#2f8f3a'));
+ m.add('fruit',ball('#e63946',[2.2,.45,0],.5),true,[2.6,-.2,.4]);
+ m.add('sto',box('#3fae49',[3.6,3.1,-.3],[1.8,1.6,.2]),false,[3.6,2,0]);m.g=[-1,1].map(s=>m.add('sto',ring('#9ef01a',[3.6+s*.14,3.1,0],.45,.17,0,Math.PI),false,[3.6,4.1,0]));m.g.forEach((o,i)=>o.rotation.z=i?-Math.PI/2:Math.PI/2);
+ m.flow('soil',[[-2.6,-3.6,.4],[-1.4,-3.2,.3],[-.2,-3,.4]],'#6ee7ff',5);m.flow('soil',[[2.6,-4.1,.4],[1.4,-3.8,.3],[0,-3.4,.4]],'#6ee7ff',5);
+ m.flow('up',[[-.1,-4.3,.7],[-.1,0,.8],[-.1,2.3,.7],[-1.4,2.85,.4],[-2.8,3.15,.3]],'#60a5fa',18);
+ m.flow('trans',[[-2.8,3.2,.3],[-3.4,4,.4],[-3.6,4.7,.4]],'#e0f2fe',5);m.flow('trans',[[3.6,3.1,-.1],[3.6,3.2,.9],[3.6,4.6,1]],'#e0f2fe',5);
+ m.flow('sun',[[-4,5,.5],[-3,3.9,.5],[-2.4,3.1,.3]],'#ffe066',5);
+ m.flow('food',[[-2.6,2.85,.4],[-.7,2.6,.5],[.3,1.9,.7],[.3,-2.4,.8],[.3,-4.2,.5]],'#ff9f1c',18);m.flow('food',[[.3,.9,.7],[1.1,1.1,.5],[2.2,.6,.6]],'#ff9f1c',6);
+},
+anim(m){const open=m.step<=2?1:.6;m.g.forEach((o,i)=>o.position.x=3.6+(i?1:-1)*.14*open*1.3)}});
+
+topic({id:'circ',hi:'मानव परिसंचरण तंत्र',en:'Circulatory system',
+parts:info(`
+heart|हृदय|Heart|रक्त को पंप करना|चार कक्षों वाला पेशीय पंप।
+lung|फेफड़े|Lungs|रक्त में O₂ भरना|यहाँ रक्त CO₂ छोड़ता और O₂ लेता है।
+up|ऊपरी शरीर व मस्तिष्क|Head and arms|ऑक्सीजन का उपयोग|कोशिकाएँ O₂ और पोषक तत्व लेती हैं।
+body|निचला शरीर व अंग|Lower body|ऑक्सीजन का उपयोग|आँत, यकृत, वृक्क, पैर आदि।
+art|धमनियाँ|Arteries|रक्त को हृदय से दूर ले जाना|दीवार मोटी और लचीली होती है क्योंकि रक्त उच्च दाब से बहता है।
+vein|शिराएँ|Veins|रक्त को हृदय की ओर लाना|दीवार पतली होती है और कपाट उल्टा बहाव रोकते हैं।
+pa|फुफ्फुस धमनी|Pulmonary artery|अशुद्ध रक्त फेफड़ों में|हृदय से दूर जाती है, इसलिए धमनी कहलाती है।
+pv|फुफ्फुस शिरा|Pulmonary vein|शुद्ध रक्त हृदय में|हृदय की ओर आती है, इसलिए शिरा कहलाती है।
+cap|केशिकाएँ|Capillaries|पदार्थों का आदान-प्रदान|एक कोशिका मोटी दीवार वाली सबसे पतली नलिकाएँ।`),
+steps:steps(`
+हृदय से फेफड़े|दायाँ निलय अशुद्ध रक्त फुफ्फुस धमनी से फेफड़ों को भेजता है।|heart,pa,lung|p1
+फेफड़े से हृदय|ऑक्सीजन युक्त रक्त फुफ्फुस शिरा से बाएँ अलिंद में लौटता है।|pv,lung,heart|p2
+हृदय से शरीर|बायाँ निलय रक्त को महाधमनी और धमनियों से पूरे शरीर में भेजता है।|art,heart|s1
+आदान-प्रदान|केशिकाओं में O₂ और भोजन कोशिकाओं को मिलते हैं, CO₂ रक्त में आती है।|cap,up,body|s1,s2
+शरीर से हृदय|अशुद्ध रक्त शिराओं से दाएँ अलिंद में लौटता है।|vein,heart|s2`),
+together:'यह दोहरा परिसंचरण है: (1) फुफ्फुस परिसंचरण: हृदय → फेफड़े → हृदय, और (2) दैहिक परिसंचरण: हृदय → शरीर → हृदय। रक्त के घटक हैं प्लाज़्मा, लाल रक्त कोशिकाएँ (O₂), श्वेत रक्त कोशिकाएँ (रक्षा) और प्लेटलेट्स (थक्का)। केशिकाओं से रिसा कुछ द्रव लसीका बनकर वापस रक्त में लौटता है।',
+build(m){
+ m.h=[[-.45,.3,'#3b63c4'],[.45,.3,'#d9545a'],[-.4,-.4,'#2f4fa8'],[.4,-.4,'#c23b45']].map(([x,y,c])=>m.add('heart',ball(c,[x,y,0],[.48,.45,.45]),false,[0,.9,.5]));
+ [-1,1].forEach(s=>m.add('lung',ball('#f08c9b',[s*2.4,1.9,-.2],[.75,1.1,.5]),true,[s*3.1,2.6,0]));
+ m.add('up',ball('#e9b08f',[0,4.3,-.2],[1.3,.65,.6]),true,[1.5,4.6,0]);m.add('body',box('#d99a7c',[0,-4.1,-.2],[3.2,1.1,.9]),true,[2,-4.3,.4]);
+ const R='#e63946',B='#3b6fd6';
+ const t=(id,p,c,r=.14)=>m.add(id,tube(p,r,c,80),false,p[p.length>>1]);
+ const P1=[[-.4,-.3,.3],[-.9,.9,.3],[-1.6,2.6,.2],[-2.4,2.6,.2]],P1b=[[-.4,-.3,.3],[-.2,1,.4],[1.2,2.2,.3],[2.4,2.6,.2]],P2=[[2.4,1.2,.2],[1.4,1,.3],[.45,.4,.3]],P2b=[[-2.4,1.2,.2],[-1.2,.7,-.6],[.45,.3,-.3]];
+ t('pa',P1,B);t('pa',P1b,B);t('pv',P2,R);t('pv',P2b,R);
+ const A1=[[.45,-.4,.2],[.8,1,-.3],[1,2.2,-.3],[.7,4.2,.2]],A2=[[.45,-.4,.2],[1.3,-.6],[1.3,-3],[1,-3.9,.4]],V1=[[-.7,4.2,.2],[-1,2.8,-.3],[-.8,1.2,-.3],[-.45,.35,.2]],V2=[[-1,-3.9,.4],[-1.3,-3],[-1.3,-.6],[-.5,.25,.2]];
+ t('art',A1,R,.17);t('art',A2,R,.19);t('vein',V1,B,.19);t('vein',V2,B,.21);
+ [[4.2,.4],[-3.9,.5]].forEach(([y,z],k)=>{for(let i=0;i<5;i++){const d=(i-2)*.16;m.add('cap',tube([[k?1:.7,y,z],[.35,y+d*1.4,z+.1],[0,y+d*2,z+.15]],.035,R,24,6),false,[0,y+.55,.6]);m.add('cap',tube([[0,y+d*2,z+.15],[-.35,y+d*1.4,z+.1],[k?-1:-.7,y,z]],.035,B,24,6))}});
+ m.flow('p1',P1,'#8ab4ff',9);m.flow('p1',P1b,'#8ab4ff',9);m.flow('p2',P2,'#ff8a93',6);m.flow('p2',P2b,'#ff8a93',8);m.flow('s1',A1,'#ff8a93',11);m.flow('s1',A2,'#ff8a93',12);m.flow('s2',V1,'#8ab4ff',11);m.flow('s2',V2,'#8ab4ff',12);
+},
+anim(m,p,t,pl){const k=pl?1+.08*Math.max(0,Math.sin(t*7)):1;m.h.forEach(o=>o.scale.set(.48*k,.45*k,.45*k))}});
+
+topic({id:'mendel',hi:'मेंडल का एकसंकर क्रॉस',en:'Monohybrid cross',
+parts:info(`
+p1|जनक: शुद्ध लंबा पौधा (TT)|Pure tall parent|प्रभावी लक्षण वाला जनक|दोनों युग्मविकल्पी T हैं, इसलिए केवल T युग्मक बनाता है।
+p2|जनक: शुद्ध बौना पौधा (tt)|Pure dwarf parent|अप्रभावी लक्षण वाला जनक|केवल t युग्मक बनाता है।
+g1|जनक युग्मक|Parental gametes|एक-एक जीन ले जाना|युग्मक बनते समय जोड़े के दोनों कारक अलग हो जाते हैं (पृथक्करण का नियम)।
+f1|F1 पीढ़ी (Tt)|F1 generation|सभी लंबे|T प्रभावी है और t अप्रभावी, इसलिए t का लक्षण छिपा रहता है।
+g2|F1 के युग्मक|F1 gametes|T और t बराबर अनुपात में|आधे युग्मक T और आधे t होते हैं।
+TT|F2: TT (लंबा)|F2 TT|शुद्ध लंबा|4 में से 1 संभावना।
+Tt|F2: Tt (लंबा)|F2 Tt|संकर लंबा|4 में से 2 संभावना।
+tt|F2: tt (बौना)|F2 tt|शुद्ध बौना|4 में से 1 संभावना। F1 में छिपा लक्षण F2 में फिर दिखता है।
+box|पनेट वर्ग|Punnett square|संभावित संयोग दिखाना|ऊपर एक जनक के और बगल में दूसरे जनक के युग्मक लिखे जाते हैं।`),
+steps:steps(`
+जनक पीढ़ी (P)|शुद्ध लंबे (TT) और शुद्ध बौने (tt) मटर के पौधे चुने गए।|p1,p2|
+युग्मक निर्माण|TT से T और tt से t युग्मक बनते हैं।|g1|g
+F1 पीढ़ी|सभी संतति Tt और लंबी होती है।|f1|f1
+F1 का स्वपरागण|हर Tt पौधा T और t दोनों युग्मक बनाता है।|g2,box|g2
+F2 पीढ़ी|लक्षण-प्ररूप 3 लंबे : 1 बौना। जीन-प्ररूप 1 TT : 2 Tt : 1 tt।|TT,Tt,tt,box|`),
+together:'मेंडल ने मटर (Pisum sativum) पर प्रयोग किए। निष्कर्ष: हर लक्षण को कारकों (जीन) का एक जोड़ा नियंत्रित करता है, उनमें एक प्रभावी हो सकता है, और युग्मक बनते समय वे अलग हो जाते हैं। ध्यान दें कि 3:1 बड़ी संख्या में पौधों पर मिलने वाला औसत अनुपात है, हर चार बीजों में ठीक ऐसा हो यह ज़रूरी नहीं।',
+build(m){
+ const gr={};m.gr=gr;
+ const plant=(id,x,y,tall,gt,stage)=>{const h=tall?1.35:.65,a=[];a.push(cyl('#b5651d',[x,y,0],[x,y+.25,0],.2,.28),cyl('#3e8e41',[x,y+.25,0],[x,y+.25+h,0],.05));for(let i=1;i<=(tall?5:2);i++){const yy=y+.25+i*h/(tall?5.5:2.5);[-1,1].forEach(s=>a.push(ball('#5cbf4a',[x+s*.17,yy,0],[.19,.07,.11],10)))}a.push(ball('#f4a6d7',[x,y+.3+h,0],.13,12),text(gt,[x,y-.22,.3],.6));a.forEach(o=>{m.add(id,o,false,[x,y+h+.65,0]);(gr[stage]=gr[stage]||[]).push(o)})};
+ plant('p1',-2,3.3,true,'TT',0);plant('p2',2,3.3,false,'tt',0);
+ const gam=(id,l,x,y,c,stage)=>{const a=[ball(c,[x,y,0],.25,16),text(l,[x,y,.28],.36,'#ffffff')];a.forEach(o=>{m.add(id,o,false,[x,y+.4,0]);(gr[stage]=gr[stage]||[]).push(o)})};
+ gam('g1','T',-.8,3.1,'#4cc9f0',1);gam('g1','t',.8,3.1,'#ff8fab',1);
+ plant('f1',0,.9,true,'Tt',2);
+ gam('g2','T',-.5,-.35,'#4cc9f0',3);gam('g2','t',.5,-.35,'#ff8fab',3);gam('g2','T',-2.35,-1.6,'#4cc9f0',3);gam('g2','t',-2.35,-3.55,'#ff8fab',3);
+ [-.5,.5].forEach((x,i)=>{});
+ [['TT',-.95,-2.2,true],['Tt',.95,-2.2,true],['Tt',-.95,-4.15,true],['tt',.95,-4.15,false]].forEach(([g,x,y,tl])=>{const b=box('#1d4354',[x,y+.62,-.35],[1.8,1.85,.1]);m.add('box',b,false,[2.4,-2,0]);(gr[3].push(b));plant(g,x,y,tl,g,4)});
+ m.flow('g',[[-2,3.9,.5],[-.8,3.1,.5]],'#ffe066',4);m.flow('g',[[2,3.7,.5],[.8,3.1,.5]],'#ffe066',4);
+ m.flow('f1',[[-.8,3.1,.5],[0,2.5,.5]],'#ffe066',3);m.flow('f1',[[.8,3.1,.5],[0,2.5,.5]],'#ffe066',3);
+ m.flow('g2',[[0,.9,.5],[-.5,-.35,.5]],'#ffe066',3);m.flow('g2',[[0,.9,.5],[.5,-.35,.5]],'#ffe066',3);
+},
+anim(m){Object.entries(m.gr).forEach(([s,a])=>a.forEach(o=>o.visible=m.step>=+s&&!m.hidden.has(o.userData.id)))}});
+(function(){
+const $=s=>document.querySelector(s), stage=$('#stage'), labels=$('#labels'), pane=$('#pane');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+let renderer=null,scene,camera,lab,plane;
+function fail(msg){const d=$('#err');d.hidden=false;d.innerHTML='<p>'+msg+'</p><p><small>नीचे की जानकारी, खोज और प्रश्नोत्तरी फिर भी काम करेंगी।</small></p><button id="again">दोबारा कोशिश करें</button>';$('#again').onclick=()=>location.reload()}
+if(!T)fail('3D इंजन लोड नहीं हो सका। इंटरनेट जाँचें।');else try{
+renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.localClippingEnabled=true;stage.prepend(renderer.domElement);
+scene=new T.Scene();camera=new T.PerspectiveCamera(38,1,.1,200);
+scene.add(new T.HemisphereLight(0xfff6ee,0x3a2228,.66));
+const d1=new T.DirectionalLight(0xffffff,.65);d1.position.set(5,8,9);scene.add(d1);
+const d2=new T.DirectionalLight(0xdfe4ee,.55);d2.position.set(-8,2,-6);scene.add(d2);
+const d3=new T.DirectionalLight(0xffd9a0,.28);d3.position.set(7,-3,-5);scene.add(d3);
+/* प्रयोगशाला: फ़र्श, मंच और काँच के बर्तन */
+lab=new T.Group();scene.add(lab);
+lab.add(new T.GridHelper(60,40,0x6a4a52,0x3a1e27));
+/* चमक के लिए स्टूडियो जैसा परावर्तन */
+try{if(T.PMREMGenerator){const room=new T.Scene();room.add(new T.Mesh(new T.BoxGeometry(20,20,20),new T.MeshBasicMaterial({color:0x2a2226,side:T.BackSide})));[[0,9,0,8,.5,8,0xffffff],[-9,2,3,.5,8,5,0xd8dde8],[9,0,-2,.5,6,4,0xffe2b0],[0,1,9,6,3,.5,0x99939a]].forEach(([x,y,z,w,h,d,c])=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c}));q.position.set(x,y,z);room.add(q)});const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(room,.04).texture;pm.dispose()}}catch(e){console.warn(e)}
+/* मॉडल के नीचे मुलायम छाया */
+{const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');if(x.createRadialGradient){const g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const sh=new T.Mesh(new T.PlaneGeometry(8,8),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.29;lab.add(sh)}}
+const disc=new T.Mesh(new T.CylinderGeometry(4.6,5,.25,64),new T.MeshStandardMaterial({color:0x3b121d,roughness:.28,metalness:.6}));disc.position.y=.13;lab.add(disc);
+lab.add(ring('#d4af5a',[0,.28,0],4.6,.05));lab.add(ring('#c9cdd4',[0,.27,0],5.4,.02));
+[[-13,-12,'#7a1f33'],[-10,-15,'#b08a3c'],[11,-13,'#8d8f96'],[14,-10,'#7a1f33']].forEach(([x,z,c])=>{const f=new T.Group();const gl=new T.MeshStandardMaterial({color:0xdfe3ea,transparent:true,opacity:.14,side:T.DoubleSide});const a=new T.Mesh(new T.CylinderGeometry(.45,1.6,2.8,24,1,true),gl);a.position.y=1.4;const n=new T.Mesh(new T.CylinderGeometry(.45,.45,1.4,24,1,true),gl);n.position.y=3.5;const l=new T.Mesh(new T.CylinderGeometry(1,1.5,1.2,24),new T.MeshStandardMaterial({color:c,transparent:true,opacity:.45}));l.position.y=.65;f.add(a,n,l);f.position.set(x,0,z);lab.add(f)});
+plane=new T.Plane(new T.Vector3(0,0,-1),0);
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('3D दृश्य रुक गया (फ़ोन की मेमोरी कम हो सकती है)।')});
+}catch(e){console.warn(e);renderer=null;fail('इस ब्राउज़र में 3D (WebGL) चालू नहीं हो सका। Chrome का नया संस्करण आज़माएँ।')}
+$('#load').hidden=true;
+
+let M=null,TP=null,view='normal',lang=(window.innerWidth<600?1:0),arrows=true,sel=null,tab='info',playing=false,pos=0,speed=1,clock=0,shownStep=-1;
+const LANGS=['नाम: हिंदी + En','नाम: हिंदी','Names: English','नाम बंद'];
+const cam={th:0,ph:1.42,r:20,t:null,r0:20},cur={th:0,ph:1.42,r:20,t:null};
+if(renderer){cam.t=new T.Vector3();cur.t=new T.Vector3()}
+let spin=false,quiz=null,toastT=0;const seen=store.get('bio-seen',{});
+const STEP_SEC=6;
+
+function load(tp){
+ if(M&&M.root){scene.remove(M.root);M.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}
+ hush();quiz=null;labels.textContent='';$('#lines').textContent='';TP=tp;sel=null;pos=0;playing=false;shownStep=-1;tab='info';
+ const m=M={root:null,parts:{},flows:[],hidden:new Set(),step:0,frac:0};
+ tp.parts.forEach(p=>m.parts[p.id]={...p,obj:[],meshes:[],anchor:null});
+ if(renderer)build3d(tp,m);
+ setView(view);names();dots();render_pane();sync();caption();
+ document.querySelectorAll('#topics button').forEach(b=>{const on=b.dataset.id===tp.id;b.setAttribute('aria-pressed',on);if(on&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'})});
+}
+function build3d(tp,m){
+ const root=m.root=new T.Group(),body=new T.Group(),fg=new T.Group();root.add(body,fg);scene.add(root);
+ m.add=(id,o,shell,anchor)=>{const P=m.parts[id];body.add(o);P.obj.push(o);o.traverse(c=>{c.userData.id=id;if(c.isMesh){c.userData.shell=!!shell;P.meshes.push(c)}});if(anchor&&!P.anchor)P.anchor=V(anchor[0],anchor[1],anchor[2]||0);return o};
+ m.flow=(key,pts,color,n)=>{const cu=curve(pts),g=new T.Group();const lm=new T.MeshBasicMaterial({color,transparent:true,opacity:.3,depthTest:false});const line=new T.Mesh(new T.TubeGeometry(cu,80,.022,5,false),lm);line.renderOrder=5;g.add(line);
+  const am=new T.MeshBasicMaterial({color,depthTest:false,transparent:true}),cg=new T.ConeGeometry(.11,.3,10),a=[];for(let i=0;i<n;i++){const c=new T.Mesh(cg,am);c.renderOrder=6;g.add(c);a.push(c)}fg.add(g);m.flows.push({key,cu,g,a})};
+ tp.build(m);
+ m.step=0;if(tp.anim)tp.anim(m,0,0,false);
+ const bb=new T.Box3().setFromObject(body),c=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3());
+ m.center=c;m.size=sz;m.depth=sz.z/2;
+ Object.values(m.parts).forEach(P=>{if(!P.anchor){const b=new T.Box3();P.obj.forEach(o=>b.expandByObject(o));P.anchor=b.getCenter(new T.Vector3())}
+  const el=document.createElement('button');el.className='lb';el.onclick=()=>select(P.id);labels.appendChild(el);P.el=el});
+ lab.position.set(c.x,bb.min.y-.5,c.z);
+ home();if(!calm){cur.t.copy(cam.t);cur.th=cam.th-.9;cur.ph=cam.ph-.15;cur.r=cam.r*1.35}else snap();
+}
+/* मॉडल को औज़ार-पट्टियों से बचाकर फ़्रेम करना */
+function fit(){const a=camera.aspect||1,tan=Math.tan(19*Math.PI/180),w=stage.clientWidth||400,h=stage.clientHeight||400,kh=h/Math.max(120,h-104),kw=w/Math.max(200,w-(w<600?110:240));return Math.max(M.size.y/2/tan*kh,M.size.x/2/(tan*a)*kw)*1.04+M.depth}
+function home(){if(!renderer)return;cam.r=cam.r0=fit();cam.th=0;cam.ph=1.45;cam.t.copy(M.center)}
+function snap(){cur.th=cam.th;cur.ph=cam.ph;cur.r=cam.r;cur.t.copy(cam.t)}
+function paint(){
+ Object.values(M.parts).forEach(P=>{const hid=M.hidden.has(P.id),isSel=sel===P.id,hot=!sel&&(playing||pos>0)&&TP.steps[M.step].h.includes(P.id);
+  P.obj.forEach(o=>o.visible=!hid);
+  P.meshes.forEach(o=>{const mt=o.material;let op=1;
+   if(view==='normal'&&o.userData.shell)op=.62;if(view==='glass')op=o.userData.shell?.2:.75;
+   if(isSel)op=o.userData.shell?Math.max(op,.6):1;else if(sel)op*=.45;
+   if(mt.map){mt.opacity=sel&&!isSel?.5:1}else{const tr=op<1;if(mt.transparent!==tr){mt.transparent=tr;mt.needsUpdate=true}mt.opacity=op;mt.depthWrite=op>.55}
+   if(mt.emissive){mt.emissive.set(isSel?0xd4a63a:hot?0x9a7a30:0);mt.emissiveIntensity=isSel?.65:hot?.45:0}
+   const cp=view==='cut'?[plane]:null;if(mt.clippingPlanes!==cp&&(!!mt.clippingPlanes)!==!!cp){mt.clippingPlanes=cp;mt.needsUpdate=true}
+  })})}
+function setView(v){view=v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));$('#cutw').hidden=v!=='cut';cutpos();paint()}
+function cutpos(){if(renderer&&M&&M.center)plane.constant=M.center.z+(+$('#cut').value/100)*M.depth+.02}
+function names(){const b=$('#lang b');b.textContent=['अ A','अ','En','✕'][lang];Object.values(M.parts).forEach(P=>{if(P.el){P.el.textContent=lang===0?short(P.hi)+' · '+P.en:lang===2?P.en:short(P.hi);P.bw=0}})}
+const short=s=>s.split(' (')[0].split(' — ')[0];
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
+function hush(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function speak(P){try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw 0;hush();const u=new SpeechSynthesisUtterance(P.hi+'। कार्य: '+P.fn+'। '+P.ex);u.lang='hi-IN';u.rate=.9;u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')toast('इस फ़ोन पर हिंदी आवाज़ नहीं चल सकी')};speechSynthesis.speak(u)}catch(e){toast('इस ब्राउज़र में आवाज़ की सुविधा नहीं है')}}
+function mark(id){const a=seen[TP.id]||(seen[TP.id]=[]);if(!a.includes(id)){a.push(id);store.set('bio-seen',seen)}}
+function refresh(){TP.anim&&M.root&&TP.anim(M,pos,clock,playing)}
+function select(id){hush();sel=id;if(id){tab='info';M.hidden.delete(id);mark(id)}paint();render_pane();refresh()}
+
+/* प्रश्नोत्तरी: हर विषय की भाग-जानकारी से */
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function newQuiz(){const uniq=[...new Map(TP.parts.map(p=>[p.fn,p])).values()];
+ quiz={i:0,score:0,done:null,q:mix(uniq.slice()).slice(0,5).map(p=>({p,o:mix([p,...mix(uniq.filter(x=>x!==p)).slice(0,3)])}))};sel=null;playing=false;caption();render_pane();pane.scrollTop=0}
+function quizHTML(){const best=store.get('bio-best',{})[TP.id];
+ if(!quiz)return `<h2>अपनी समझ परखें</h2><p>${TP.hi} पर ${Math.min(5,TP.parts.length)} प्रश्न। उत्तर देते ही सही भाग मॉडल में चमकेगा।</p>${best!=null?`<p><small>अब तक का सबसे अच्छा: ${best}%</small></p>`:''}<div class="acts"><button data-act="quiz">प्रश्नोत्तरी शुरू करें</button></div>`;
+ if(quiz.i>=quiz.q.length){const n=quiz.q.length;return `<h2>आपका स्कोर: ${quiz.score}/${n}</h2><p>${quiz.score===n?'बहुत बढ़िया! सभी उत्तर सही।':quiz.score>=n/2?'अच्छा प्रयास। छूटे भाग एक बार फिर देखें।':'"सभी भाग" में पढ़कर दोबारा कोशिश करें।'}</p><div class="acts"><button data-act="quiz">दोबारा खेलें</button></div>`}
+ const Q=quiz.q[quiz.i],d=quiz.done;
+ return `<small>प्रश्न ${quiz.i+1}/${quiz.q.length} · सही ${quiz.score}</small><h3>किस भाग का यह कार्य है?</h3><p><b>${esc(Q.p.fn)}</b></p>`+Q.o.map(o=>`<button class="opt ${d?(o.id===Q.p.id?'ok':o.id===d?'bad':''):''}" data-act="ans" data-id="${o.id}" ${d?'disabled':''}>${esc(o.hi)}</button>`).join('')+(d?`<p role="status">${d===Q.p.id?'✔ सही!':'✘ सही उत्तर: '+esc(Q.p.hi)}</p><p>${esc(Q.p.ex)}</p><div class="acts"><button data-act="nextq">${quiz.i+1<quiz.q.length?'अगला प्रश्न':'स्कोर देखें'}</button></div>`:'')}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function render_pane(){
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+ let h='';
+ if(tab==='info'){const P=sel&&M.parts[sel];
+  h=P?`<h2>${esc(P.hi)}</h2><small>${esc(P.en)}</small><h3>कार्य</h3><p>${esc(P.fn)}</p><h3>सरल व्याख्या</h3><p>${esc(P.ex)}</p><div class="acts"><button data-act="say" data-id="${P.id}">🔊 सुनें</button><button data-act="solo" data-id="${P.id}">केवल यही दिखाएँ</button><button data-act="hide" data-id="${P.id}">यह भाग छिपाएँ</button><button data-act="clear">चयन हटाएँ</button></div>`
+  :`<h2>${TP.hi}</h2><small>${TP.en}</small><p>मॉडल के किसी भाग या उसके नाम पर टैप करें। उसका कार्य यहाँ दिखेगा।</p><p><small>एक उँगली से घुमाएँ, दो उँगलियों से बड़ा-छोटा करें और खिसकाएँ।</small></p>${M.hidden.size?'<div class="acts"><button data-act="all">छिपे भाग वापस लाएँ</button></div>':''}`}
+ else if(tab==='parts'){const got=(seen[TP.id]||[]).filter(i=>M.parts[i]),all=TP.parts.length;h=`<p><small>देखे गए भाग ${got.length}/${all}</small></p><div class="meter"><i style="width:${got.length/all*100}%"></i></div><div class="acts"><button data-act="all">सब दिखाएँ</button><button data-act="none">सब छिपाएँ</button></div>`+Object.values(M.parts).map(P=>`<div class="row ${M.hidden.has(P.id)?'off':''}"><button class="n ${got.includes(P.id)?'seen':''}" data-act="pick" data-id="${P.id}" aria-pressed="${sel===P.id}">${esc(P.hi)}<br><small>${esc(P.en)}</small></button><button class="e" data-act="toggle" data-id="${P.id}">${M.hidden.has(P.id)?'दिखाएँ':'छिपाएँ'}</button></div>`).join('')}
+ else if(tab==='quiz')h=quizHTML();
+ else h=`<h2>सब मिलकर कैसे काम करते हैं</h2><p>${TP.together}</p><h3>चरण-दर-चरण</h3><ol>${TP.steps.map((s,i)=>`<li><button data-act="step" data-id="${i}">${s.t}</button><p>${s.d}</p></li>`).join('')}</ol>`;
+ pane.innerHTML=h;pane.scrollTop=0}
+pane.onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==='pick')return select(id);if(a==='step')return go(+id);if(a==='say')return speak(M.parts[id]);if(a==='quiz')return newQuiz();
+ if(a==='ans'){const Q=quiz.q[quiz.i];if(quiz.done)return;quiz.done=id;if(id===Q.p.id)quiz.score++;sel=Q.p.id;M.hidden.delete(sel);paint();const y=pane.scrollTop;render_pane();pane.scrollTop=y;return}
+ if(a==='nextq'){quiz.i++;quiz.done=null;sel=null;if(quiz.i>=quiz.q.length){const best=store.get('bio-best',{}),pc=Math.round(quiz.score/quiz.q.length*100);best[TP.id]=Math.max(pc,best[TP.id]||0);store.set('bio-best',best)}paint();return render_pane()}
+ if(a==='hide'){M.hidden.add(id);sel=null;toast('भाग छिपाया गया')}else if(a==='clear'){sel=null;hush()}
+ else if(a==='solo'){TP.parts.forEach(p=>M.hidden.add(p.id));M.hidden.delete(id);toast('केवल यह भाग दिख रहा है')}
+ else if(a==='toggle'){M.hidden.has(id)?M.hidden.delete(id):M.hidden.add(id);if(sel===id)sel=null}else if(a==='all')M.hidden.clear();else if(a==='none'){TP.parts.forEach(p=>M.hidden.add(p.id));sel=null}
+ const y=pane.scrollTop;paint();render_pane();pane.scrollTop=y;refresh()};
+const PLAY=$('#ic-play').innerHTML,PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg>';
+function dots(){const d=$('#dots');d.textContent='';TP.steps.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','चरण '+(i+1)+': '+s.t);b.onclick=()=>go(i);d.appendChild(b)})}
+function caption(){const n=TP.steps.length,s=TP.steps[M.step];$('#cap').innerHTML=`<b>चरण ${M.step+1}/${n}: ${s.t}</b> — ${s.d}`;$('#cap').scrollTop=0;$('#pp').innerHTML=playing?PAUSE+'<span>रोकें</span>':PLAY+'<span>चलाएँ</span>';$('#pv').disabled=M.step===0;$('#nx').disabled=M.step===n-1;shownStep=M.step;paint()}
+function sync(){const n=TP.steps.length;M.step=Math.min(n-1,Math.floor(pos));M.frac=cl(pos-M.step);if(M.step!==shownStep)caption();const d=$('#dots').children;for(let i=0;i<d.length;i++)d[i].style.setProperty('--p',cl(pos-i)*100+'%')}
+function go(i){playing=false;sel=null;i=cl(i,0,TP.steps.length-1);pos=i>0?i+.999:0;sync();caption();refresh();tab==='info'&&render_pane()}
+$('#pp').onclick=()=>{playing=!playing;if(playing){sel=null;if(pos>=TP.steps.length-.01)pos=0;else if(M.frac>.99&&M.step<TP.steps.length-1)pos=M.step+1;tab==='info'&&render_pane()}sync();caption()};
+$('#rs').onclick=()=>{playing=false;pos=0;clock=0;sel=null;sync();caption();refresh();render_pane();toast('एनिमेशन रीसेट हुआ')};
+$('#nx').onclick=()=>go(M.step+1);
+$('#pv').onclick=()=>go(M.step-1);
+$('#sp').onclick=()=>{speed=speed===1?.5:speed===.5?2:1;$('#sp').textContent=speed+'×';toast('गति '+speed+'×')};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{hush();tab=b.dataset.tab;if(tab==='quiz')sel=null,paint();render_pane()});
+$('#lang').onclick=()=>{lang=(lang+1)%4;names();toast(LANGS[lang])};
+$('#arr').onclick=e=>{arrows=!arrows;e.currentTarget.setAttribute('aria-pressed',arrows);toast(arrows?'तीर चालू':'तीर बंद')};
+$('#spin').onclick=e=>{spin=!spin;e.currentTarget.setAttribute('aria-pressed',spin)};
+if(!stage.requestFullscreen||document.fullscreenEnabled===false)$('#full').hidden=true;
+$('#full').onclick=()=>{const no=()=>toast('पूरी स्क्रीन यहाँ उपलब्ध नहीं है');try{const p=document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen();p&&p.catch(no)}catch(e){no()}};
+$('#grab').onclick=e=>{const on=$('#app').classList.toggle('tall');e.currentTarget.setAttribute('aria-expanded',!!on)};
+if(!renderer)['#views','#rail'].forEach(q=>$(q).hidden=true);
+
+/* खोज: सभी विषय और सभी भाग */
+const sheet=$('#sheet'),q=$('#q'),res=$('#res');
+function results(){const k=q.value.trim().toLowerCase();res.textContent='';let n=0;
+ const add=(title,sub,fn)=>{if(n>=60)return;n++;const b=document.createElement('button');b.innerHTML=esc(title)+'<br><small>'+esc(sub)+'</small>';b.onclick=()=>{close();fn()};res.appendChild(b)};
+ TOPICS.forEach((tp,i)=>{if(!k||(tp.hi+' '+tp.en).toLowerCase().includes(k))add((i+1)+'. '+tp.hi,tp.en,()=>open_topic(tp))});
+ if(k)TOPICS.forEach(tp=>tp.parts.forEach(p=>{if((p.hi+' '+p.en).toLowerCase().includes(k))add(p.hi,p.en+' · '+tp.hi,()=>{open_topic(tp);select(p.id)})}));
+ if(!n){const e=document.createElement('p');e.textContent='“'+q.value.trim()+'” से कुछ नहीं मिला। हिंदी या English में छोटा शब्द लिखकर देखें।';res.appendChild(e)}}
+function close(){sheet.hidden=true;$('#all').focus&&$('#all').focus({preventScroll:true})}
+$('#all').onclick=()=>{q.value='';results();sheet.hidden=false;$('#x').focus&&$('#x').focus()};
+$('#x').onclick=close;q.oninput=results;sheet.onclick=e=>{if(e.target===sheet)close()};
+window.addEventListener('keydown',e=>{if(!sheet.hidden){if(e.key==='Escape')close();return}if(e.target&&e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(M.step+1);else if(e.key==='ArrowLeft')go(M.step-1);else if(e.key==='Escape'&&sel)select(null)});
+function open_topic(tp){load(tp);store.set('bio-topic',tp.id)}
+
+$('#cut').oninput=cutpos;
+const zoom=k=>{if(renderer)cam.r=cl(cam.r*k,cam.r0*.25,cam.r0*2.5)};
+$('#zin').onclick=()=>zoom(.8);$('#zout').onclick=()=>zoom(1.25);$('#home').onclick=home;
+
+/* स्पर्श व माउस: घुमाना, ज़ूम, खिसकाना, चुनना */
+const el=renderer?renderer.domElement:document.createElement('div'),pts=new Map();let moved=0,multi=false;
+function pan(dx,dy){const k=cam.r*.69/el.clientHeight;const r=new T.Vector3().setFromMatrixColumn(camera.matrix,0),u=new T.Vector3().setFromMatrixColumn(camera.matrix,1);cam.t.addScaledVector(r,-dx*k).addScaledVector(u,dy*k)}
+el.addEventListener('contextmenu',e=>e.preventDefault());
+el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);if(!pts.size){moved=0;multi=false}else multi=true;pts.set(e.pointerId,{x:e.clientX,y:e.clientY})});
+el.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);
+ if(pts.size===1){if(e.buttons===2||e.shiftKey)pan(dx,dy);else{cam.th-=dx*.008;cam.ph=cl(cam.ph-dy*.008,.08,3.06)}p.x=e.clientX;p.y=e.clientY;snap()}
+ else{const [a,b]=[...pts.values()],d0=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;p.x=e.clientX;p.y=e.clientY;const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0&&d0>0)zoom(d0/d);pan((a.x+b.x)/2-mx,(a.y+b.y)/2-my);snap()}});
+const up=e=>{const had=pts.delete(e.pointerId);if(had&&!pts.size&&!multi&&moved<10&&e.type==='pointerup')pick(e)};
+el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+el.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.1:.9)},{passive:false});
+const ray=renderer&&new T.Raycaster();
+function pick(e){const b=el.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);
+ const vis=[];Object.values(M.parts).forEach(P=>{if(!M.hidden.has(P.id))P.meshes.forEach(o=>{let v=true;for(let q=o;q;q=q.parent)if(!q.visible)v=false;if(v)vis.push(o)})});
+ const hits=ray.intersectObjects(vis,false).filter(h=>view!=='cut'||plane.distanceToPoint(h.point)>=0);
+ const h=hits.find(x=>!x.object.userData.shell)||hits[0];select(h?h.object.userData.id:null)}
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!renderer||!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();if(M&&M.size){const k=cam.r/cam.r0;cam.r0=fit();cam.r=cam.r0*k;snap()}}
+window.addEventListener('resize',resize);window.ResizeObserver&&new ResizeObserver(resize).observe(stage);
+
+const v3=renderer&&new T.Vector3(),UP=renderer&&new T.Vector3(0,1,0);
+/* नाम मॉडल के दोनों किनारों पर, पतली रेखा से अपने भाग तक */
+const lines=$('#lines'),GAP=21;
+function place_labels(){const w=stage.clientWidth,h=stage.clientHeight,top=50,bot=h-($('#cutw').hidden?52:98),max=Math.max(1,Math.floor((bot-top)/GAP));
+ const sides=[[],[]];
+ Object.values(M.parts).forEach(P=>{const show=tab!=='quiz'&&(lang!==3||P.id===sel)&&!M.hidden.has(P.id)&&P.obj.some(o=>o.visible);
+  if(show){v3.copy(P.anchor).project(camera);const x=(v3.x+1)/2*w,y=(1-v3.y)/2*h;if(v3.z<=1&&x>-20&&x<w+20&&y>0&&y<h){sides[x<w/2?0:1].push({P,x,y});return}}
+  P.el.style.display='none';P.line&&P.line.setAttribute('d','')});
+ /* एक ओर भीड़ हो तो बीच वाले नाम दूसरी ओर */
+ for(const [a,b] of [[0,1],[1,0]])while(sides[a].length>max&&sides[b].length<max){sides[a].sort((p,q)=>Math.abs(p.x-w/2)-Math.abs(q.x-w/2));sides[b].push(sides[a].shift())}
+ sides.forEach((list,side)=>{
+  while(list.length>max){let k=list.length-1;if(list[k].P.id===sel)k--;const o=list.splice(k,1)[0];o.P.el.style.display='none';o.P.line&&o.P.line.setAttribute('d','')}
+  list.sort((a,b)=>a.y-b.y);let y=top;list.forEach(o=>{o.ly=Math.max(y,o.y-9);y=o.ly+GAP});
+  y=bot-GAP;for(let i=list.length-1;i>=0;i--){list[i].ly=Math.min(list[i].ly,y);y=list[i].ly-GAP}
+  list.forEach(o=>{const P=o.P,e=P.el;e.style.display='';e.classList.toggle('sel',P.id===sel);if(!P.bw)P.bw=e.offsetWidth;
+   const x=side?w-P.bw-5:5;e.style.transform=`translate(${x|0}px,${o.ly|0}px)`;
+   if(!P.line||!P.line.parentNode){P.line=document.createElementNS('http://www.w3.org/2000/svg','path');lines.appendChild(P.line)}
+   P.line.setAttribute('class',P.id===sel?'sel':'');P.line.setAttribute('d',`M${side?x:x+P.bw} ${o.ly+9}L${o.x|0} ${o.y|0}m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0`)})})}
+let last=0;
+function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+ if(playing){clock+=dt*speed;pos+=dt*speed/STEP_SEC;if(pos>=TP.steps.length){pos=TP.steps.length-.001;playing=false;sync();caption()}else sync()}
+ if(!renderer)return;
+ if(TP.anim)TP.anim(M,pos,clock,playing);
+ const started=playing||pos>0,keys=TP.steps[M.step].f;
+ M.flows.forEach(f=>{f.g.visible=arrows&&((!started&&!['amoeba','yeast','mendel'].includes(TP.id))||keys.includes(f.key));if(!f.g.visible)return;const n=f.a.length;f.a.forEach((c,i)=>{const u=((i+.5)/n+clock*.9/Math.max(3,n))%1;c.position.copy(f.cu.getPointAt(u));c.quaternion.setFromUnitVectors(UP,f.cu.getTangentAt(u).normalize())})});
+ if(spin&&!pts.size){cam.th+=dt*.35;cur.th+=dt*.35}
+ const e=calm?1:1-Math.exp(-dt*9);cur.th+=(cam.th-cur.th)*e;cur.ph+=(cam.ph-cur.ph)*e;cur.r+=(cam.r-cur.r)*e;cur.t.x+=(cam.t.x-cur.t.x)*e;cur.t.y+=(cam.t.y-cur.t.y)*e;cur.t.z+=(cam.t.z-cur.t.z)*e;
+ camera.position.set(cur.t.x+cur.r*Math.sin(cur.ph)*Math.sin(cur.th),cur.t.y+cur.r*Math.cos(cur.ph),cur.t.z+cur.r*Math.sin(cur.ph)*Math.cos(cur.th));camera.lookAt(cur.t);camera.updateMatrixWorld();
+ renderer.render(scene,camera);place_labels()}
+
+TOPICS.forEach((tp,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+tp.hi;b.dataset.id=tp.id;b.onclick=()=>open_topic(tp);$('#topics').appendChild(b)});
+const first=TOPICS.find(t=>t.id===store.get('bio-topic'))||TOPICS[0];
+resize();load(first);requestAnimationFrame(frame);
+window.__lab={load,TOPICS,go,select,setView,get M(){return M}};
+})();
+</script>
+
+</body></html>
